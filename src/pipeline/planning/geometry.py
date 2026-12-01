@@ -71,7 +71,7 @@ def grid_overlap_slices(source: Any, reference: Any) -> tuple[tuple[slice, ...],
     numpy.linalg.LinAlgError
         If the reference affine has a singular spatial matrix.
     """
-    
+
     if len(source.shape) != 3 or len(reference.shape) != 3:
         raise ValueError("Grid copying requires two 3D images")
     for image in (source, reference):
