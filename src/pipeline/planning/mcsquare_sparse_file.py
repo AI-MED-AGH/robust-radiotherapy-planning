@@ -113,7 +113,7 @@ def read_objective_matrix(
     Returns
     -------
     scipy.sparse.csc_matrix
-        Float32 matrix with rows in the order of ``rows`` and one column per
+        Float32 matrix with rows in the order of `rows` and one column per
         spot, including spots with no dose in the selected voxels.
 
     Raises

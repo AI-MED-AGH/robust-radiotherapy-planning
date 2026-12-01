@@ -446,18 +446,17 @@ def calculate_similarity_metrics(
         Configuration object containing evaluation settings and directory paths.
 
     lpips_model : LPIPSModel | None, optional
-        Optional initialized LPIPS model. If ``None``, LPIPS values are left as
-        NaN even when ``config.use_lpips`` is enabled.
+        Optional initialized LPIPS model. If `None`, LPIPS values are left as
+        NaN even when `config.use_lpips` is enabled.
 
     Notes
     -----
-    Write comparison and patient-summary CSVs into ``config.metrics_dir``
+    Write comparison and patient-summary CSVs into `config.metrics_dir`
     when at least one valid pair is available.
     If no valid comparisons are available, log a warning and return without
     writing either CSV. This permits independent variety and dose workflows
     to continue. Invalid tensor contents and metric execution failures still
     propagate; they are not treated as missing comparisons.
-
     """
 
     device = torch.device(config.device)
@@ -573,7 +572,7 @@ def calculate_pairwise_variety_metrics(
 
     lpips_model : LPIPSModel | None, optional
         Optional initialized LPIPS model. Reusing the model from
-        ``calculate_similarity_metrics`` avoids constructing it twice.
+        `calculate_similarity_metrics` avoids constructing it twice.
 
     Raises
     ------

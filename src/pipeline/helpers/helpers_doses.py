@@ -45,8 +45,8 @@ class DoseComparisonData:
     Store loaded data and status messages for one dose comparison.
 
     Dose and label tensors are loaded on CPU; the metric loop moves only the
-    current comparison to its configured device. A fatal ``warning`` skips the
-    comparison, while ``info_message`` and ``nonfatal_warning`` are reported and
+    current comparison to its configured device. A fatal `warning` skips the
+    comparison, while `info_message` and `nonfatal_warning` are reported and
     metric calculation continues when the required dose tensors are available.
 
     Attributes
@@ -58,26 +58,26 @@ class DoseComparisonData:
         File containing the reference dose map.
 
     pred_dose : torch.Tensor | None
-        Predicted dose on CPU, or ``None`` when loading failed or the dose grids
+        Predicted dose on CPU, or `None` when loading failed or the dose grids
         are incompatible.
 
     ref_dose : torch.Tensor | None
-        Reference dose on CPU, or ``None`` when loading failed or the dose grids
+        Reference dose on CPU, or `None` when loading failed or the dose grids
         are incompatible.
 
     ref_label_map : torch.Tensor | None
         Reference structure labels on CPU, used for structure-specific metrics;
-        ``None`` when unavailable.
+        `None` when unavailable.
 
     pred_masks : dict[int, torch.Tensor] | None
-        Predicted-anatomy masks on CPU, keyed by structure label; ``None`` when
+        Predicted-anatomy masks on CPU, keyed by structure label; `None` when
         no predicted structure masks are available.
 
     pred_structure_source : str
-        Description of where predicted-anatomy masks came from, or ``"none"``.
+        Description of where predicted-anatomy masks came from, or `"none"`.
 
     ref_structure_source : str
-        Description of where reference structure labels came from, or ``"none"``.
+        Description of where reference structure labels came from, or `"none"`.
 
     info_message : str | None
         Informational message to report while still evaluating available data.
@@ -212,7 +212,8 @@ def _load_nifti_dose(path: Path, transform: Compose) -> torch.Tensor:
 
 
 def masked_dose_values(dose: torch.Tensor | np.ndarray, mask: torch.Tensor | np.ndarray) -> torch.Tensor:
-    """Select dose values belonging to a binary structure mask.
+    """
+    Select dose values belonging to a binary structure mask.
 
     The dose is converted to a detached floating-point tensor without changing
     the device of an existing tensor. The mask is converted to Boolean on that
@@ -225,7 +226,7 @@ def masked_dose_values(dose: torch.Tensor | np.ndarray, mask: torch.Tensor | np.
         Dose distribution in physical dose units, normally Gy.
 
     mask : torch.Tensor | np.ndarray
-        Binary mask whose shape must exactly match ``dose``. Nonzero values are
+        Binary mask whose shape must exactly match `dose`. Nonzero values are
         treated as foreground.
 
     Returns
@@ -237,7 +238,7 @@ def masked_dose_values(dose: torch.Tensor | np.ndarray, mask: torch.Tensor | np.
     Raises
     ------
     ValueError
-        If ``dose`` and ``mask`` have different shapes.
+        If `dose` and `mask` have different shapes.
     """
 
     dose_t = torch.as_tensor(dose).detach().float()
@@ -440,7 +441,7 @@ def collect_single_dose_per_patient(dose_dir: Path, *, planning_only: bool) -> d
     :func:`extract_patient_id`. The helper enforces a one-dose-per-patient
     contract and returns individual paths rather than lists of scenario paths.
 
-    When ``planning_only`` is true, files without the ``fraction_1_`` planning
+    When `planning_only` is true, files without the `fraction_1_` planning
     marker are ignored. This is intended for clinical planning-dose discovery:
     follow-up fractions may coexist in the same directory but do not make the
     planning dose ambiguous. When it is false, every supported file is treated
@@ -466,7 +467,7 @@ def collect_single_dose_per_patient(dose_dir: Path, *, planning_only: bool) -> d
     Raises
     ------
     FileNotFoundError
-        If ``dose_dir`` does not exist.
+        If `dose_dir` does not exist.
 
     ValueError
         If the recursive search finds no relevant dose files, or if more than
@@ -509,8 +510,8 @@ def contains_dose_files(directory: Path) -> bool:
     Returns
     -------
     contains_dose : bool
-        ``True`` when at least one ``.nii``, ``.nii.gz``, or ``.pt`` file is
-        present; otherwise, ``False``. A missing directory returns ``False``.
+        `True` when at least one `.nii`, `.nii.gz`, or `.pt` file is
+        present; otherwise, `False`. A missing directory returns `False`.
     """
 
     return directory.exists() and any(
@@ -540,7 +541,7 @@ def planning_masks_for_dose(
     Returns
     -------
     masks : dict[int, torch.Tensor] | None
-        Binary masks keyed by configured label, or ``None`` when the matching
+        Binary masks keyed by configured label, or `None` when the matching
         structure file is unavailable.
     """
 
@@ -572,7 +573,7 @@ def write_scenario_outputs(rows: list[dict[str, Any]], config: TestingConfig, st
     Returns
     -------
     None
-        CSV files are written under ``config.metrics_dir``. Empty inputs are
+        CSV files are written under `config.metrics_dir`. Empty inputs are
         logged and produce no files.
 
     Raises
@@ -616,7 +617,7 @@ def write_smoke_test_outputs(rows: list[dict[str, Any]], config: TestingConfig) 
     -------
     None
         Detailed and summary CSV files are written under
-        ``config.metrics_dir``. Relative differences are undefined when the
+        `config.metrics_dir`. Relative differences are undefined when the
         original value is zero.
 
     Raises
@@ -697,10 +698,10 @@ def select_dose_for_anatomy(
     -------
     tuple[Path | None, str]
         Selected dose path and its source label. The label is
-        ``clinical_fraction_1`` when forced, ``{dose_source}_patient_dose``
-        for a patient dose, ``clinical_fraction_1_fallback`` for the clinical
-        fallback, or ``none`` when neither path is available. A forced clinical
-        selection can return a ``None`` path.
+        `clinical_fraction_1` when forced, `{dose_source}_patient_dose`
+        for a patient dose, `clinical_fraction_1_fallback` for the clinical
+        fallback, or `none` when neither path is available. A forced clinical
+        selection can return a `None` path.
     """
 
     if force_clinical:

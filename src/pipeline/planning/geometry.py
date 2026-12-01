@@ -56,7 +56,8 @@ def canonical_image(image: Any) -> Any:
 
 
 def grid_overlap_slices(source: Any, reference: Any) -> tuple[tuple[slice, ...], tuple[slice, ...]]:
-    """Return matching voxel slices for grids differing only by an integer offset.
+    """
+    Return matching voxel slices for grids differing only by an integer offset.
 
     Require equal voxel spacing and axis directions. Cropping and padding are
     represented by slices over the shared physical extent; no interpolation or
@@ -70,6 +71,7 @@ def grid_overlap_slices(source: Any, reference: Any) -> tuple[tuple[slice, ...],
     numpy.linalg.LinAlgError
         If the reference affine has a singular spatial matrix.
     """
+    
     if len(source.shape) != 3 or len(reference.shape) != 3:
         raise ValueError("Grid copying requires two 3D images")
     for image in (source, reference):
@@ -156,7 +158,7 @@ def pipeline_grid(planning_image: Any, shape: tuple[int, int, int]) -> Any:
     ----------
     planning_image : nibabel.spatialimages.SpatialImage
         Canonical RAS+ 3D planning CT before pipeline padding and cropping,
-        normally returned by ``load_ct``.
+        normally returned by `load_ct`.
 
     shape : tuple[int, int, int]
         Positive target spatial dimensions used by the tensor preprocessing.
@@ -192,7 +194,7 @@ def labels_on_grid(path: Path, reference: Any) -> NDArray[np.int16]:
 
     reference : nibabel.spatialimages.SpatialImage
         Canonical RAS+ CT defining the required shape and affine, normally
-        returned by ``load_ct``.
+        returned by `load_ct`.
 
     Returns
     -------
@@ -220,7 +222,7 @@ def labels_on_grid(path: Path, reference: Any) -> NDArray[np.int16]:
 
     ValueError
         If the label map is not three-dimensional, contains non-finite values,
-        its values are not close to integers under ``numpy.allclose``, or its
+        its values are not close to integers under `numpy.allclose`, or its
         canonical shape or affine does not match the reference grid.
     """
 
@@ -242,7 +244,7 @@ def to_lps(image: Any) -> Any:
     The voxel array is permuted or flipped without interpolation, and its
     affine is updated to preserve world positions. The affine still expresses
     NIfTI RAS+ world coordinates; converting the world-coordinate basis to
-    LPS is a separate step performed by ``opentps_image``.
+    LPS is a separate step performed by `opentps_image`.
 
     Parameters
     ----------
@@ -274,12 +276,12 @@ def opentps_image(image: Any, image_class: Any, *, name: str) -> Any:
     ----------
     image : nibabel.spatialimages.SpatialImage
         Axis-aligned 3D image with an affine in RAS+ millimetres. Callers must
-        ensure axis alignment, for example with ``load_ct``; off-diagonal
+        ensure axis alignment, for example with `load_ct`; off-diagonal
         affine terms are not represented or validated by this conversion.
 
     image_class : type
-        OpenTPS image class accepting ``imageArray``, ``name``, ``origin``,
-        and ``spacing``, such as ``CTImage`` or ``ROIMask``.
+        OpenTPS image class accepting `imageArray`, `name`, `origin`,
+        and `spacing`, such as `CTImage` or `ROIMask`.
 
     name : str
         Name assigned to the new OpenTPS image.
@@ -287,7 +289,7 @@ def opentps_image(image: Any, image_class: Any, *, name: str) -> Any:
     Returns
     -------
     converted : object
-        Instance of ``image_class`` containing the reoriented values and LPS
+        Instance of `image_class` containing the reoriented values and LPS
         geometry. Intensities and physical units are unchanged.
     """
 
@@ -312,12 +314,12 @@ def dose_to_nifti(dose: Any, path: Path) -> None:
     Parameters
     ----------
     dose : opentps.core.data.images.DoseImage
-        Dose object supplying ``imageArray``, ``spacing``, ``origin``, and
-        ``angles``. Values are expected in Gy and are converted to float32
+        Dose object supplying `imageArray`, `spacing`, `origin`, and
+        `angles`. Values are expected in Gy and are converted to float32
         without dose normalization or unit conversion.
 
     path : Path
-        Output NIfTI path, normally ending in ``.nii`` or ``.nii.gz``. Its
+        Output NIfTI path, normally ending in `.nii` or `.nii.gz`. Its
         parent directory must already exist; an existing file is overwritten.
 
     Returns
@@ -330,7 +332,7 @@ def dose_to_nifti(dose: Any, path: Path) -> None:
     ValueError
         If float32 dose values are not finite and three-dimensional, contain
         negative values, or contain no positive value; also if dose grid
-        angles are not close to zero under ``numpy.allclose``.
+        angles are not close to zero under `numpy.allclose`.
 
     OSError
         If the output file cannot be written.
@@ -360,7 +362,7 @@ def mask_image(values: Any, reference: Any) -> Any:
 
     reference : nibabel.spatialimages.SpatialImage
         Image supplying the voxel-to-world affine. The caller must ensure
-        that ``values`` has the corresponding spatial shape and orientation.
+        that `values` has the corresponding spatial shape and orientation.
 
     Returns
     -------

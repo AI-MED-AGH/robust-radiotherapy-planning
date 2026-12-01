@@ -12,7 +12,9 @@ logger = logging.getLogger(__name__)
 
 
 class LPIPSModel(Protocol):
-    """Callable interface implemented by LPIPS model instances."""
+    """
+    Callable interface implemented by LPIPS model instances.
+    """
 
     def __call__(self, pred: torch.Tensor, ref: torch.Tensor) -> torch.Tensor:
         """
@@ -21,11 +23,11 @@ class LPIPSModel(Protocol):
         Parameters
         ----------
         pred : torch.Tensor
-            Predicted images with shape ``(N, C, H, W)`` and values in the
+            Predicted images with shape `(N, C, H, W)` and values in the
             range expected by the configured LPIPS model.
 
         ref : torch.Tensor
-            Reference images with the same shape and value range as ``pred``.
+            Reference images with the same shape and value range as `pred`.
 
         Returns
         -------
@@ -43,20 +45,20 @@ def build_lpips_model(config: TestingConfig) -> LPIPSModel | None:
 
     LPIPS is an optional dependency used only when perceptual metrics are
     enabled. If LPIPS is disabled in the configuration, this function returns
-    ``None`` without importing the package. If the package is unavailable, the
+    `None` without importing the package. If the package is unavailable, the
     function disables LPIPS on the provided configuration object and returns
-    ``None`` so the rest of evaluation can continue.
+    `None` so the rest of evaluation can continue.
 
     Parameters
     ----------
     config : TestingConfig
         Pipeline configuration containing LPIPS settings, including
-        ``use_lpips``, ``lpips_net``, and ``device``.
+        `use_lpips`, `lpips_net`, and `device`.
 
     Returns
     -------
     lpips_model : LPIPSModel | None
-        Initialized LPIPS model in evaluation mode, or ``None`` when LPIPS is
+        Initialized LPIPS model in evaluation mode, or `None` when LPIPS is
         disabled or unavailable.
     """
 
@@ -139,7 +141,7 @@ def as_metric_tensor(value: torch.Tensor | np.ndarray, device: torch.device | st
         Input image or volume used by metric calculations.
 
     device : torch.device | str | None, optional
-        Device to move the returned tensor to. If ``None``, tensors stay on
+        Device to move the returned tensor to. If `None`, tensors stay on
         their current device and NumPy arrays use the default metric device.
 
     Returns
@@ -226,7 +228,7 @@ def cache_patient_cts(
     Returns
     -------
     dict[Path, torch.Tensor]
-        Mapping from each input path to its loaded HU tensor on ``device``.
+        Mapping from each input path to its loaded HU tensor on `device`.
     """
 
     return {path: load_hu_tensor(path, config=config, device=device) for path in paths}

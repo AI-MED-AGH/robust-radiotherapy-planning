@@ -55,22 +55,22 @@ def dose_volume_histogram(
         Dose distribution in physical dose units, normally Gy.
 
     mask : torch.Tensor | np.ndarray
-        Binary structure mask on the same grid as ``dose``.
+        Binary structure mask on the same grid as `dose`.
 
     config : TestingConfig
-        Pipeline configuration supplying ``dose_dvh_bin_width``, the positive
-        spacing between consecutive dose thresholds in the same units as ``dose``.
+        Pipeline configuration supplying `dose_dvh_bin_width`, the positive
+        spacing between consecutive dose thresholds in the same units as `dose`.
 
     Returns
     -------
     dvh : pd.DataFrame
-        Table with ``dose_gy`` and cumulative ``volume_percent`` columns. An
+        Table with `dose_gy` and cumulative `volume_percent` columns. An
         empty mask returns an empty table with those columns.
 
     Raises
     ------
     ValueError
-        If ``config.dose_dvh_bin_width`` is not positive or the dose and mask
+        If `config.dose_dvh_bin_width` is not positive or the dose and mask
         shapes differ.
     """
 
@@ -103,7 +103,7 @@ def dose_at_volume(
     """
     Calculate Dx, the dose received by at least x percent of a volume.
 
-    Dx is evaluated as the lower-tail quantile ``(100 - x) / 100`` using
+    Dx is evaluated as the lower-tail quantile `(100 - x) / 100` using
     linear interpolation. For example, D95 is the fifth percentile of the
     selected dose values.
 
@@ -113,21 +113,21 @@ def dose_at_volume(
         Dose distribution in physical dose units, normally Gy.
 
     mask : torch.Tensor | np.ndarray
-        Binary structure mask on the same grid as ``dose``.
+        Binary structure mask on the same grid as `dose`.
 
     volume_percent : float
         Percentage of the structure that must receive at least the returned
-        dose. Must lie in ``[0, 100]``.
+        dose. Must lie in `[0, 100]`.
 
     Returns
     -------
     dose_value : float
-        Dx in the same units as ``dose``. An empty mask returns ``NaN``.
+        Dx in the same units as `dose`. An empty mask returns `NaN`.
 
     Raises
     ------
     ValueError
-        If ``volume_percent`` is outside ``[0, 100]`` or the dose and mask
+        If `volume_percent` is outside `[0, 100]` or the dose and mask
         shapes differ.
     """
 
@@ -165,16 +165,16 @@ def volume_at_dose(
         Dose distribution in physical dose units, normally Gy.
 
     mask : torch.Tensor | np.ndarray
-        Binary structure mask on the same grid as ``dose``.
+        Binary structure mask on the same grid as `dose`.
 
     dose_threshold : float
-        Inclusive dose threshold in the same units as ``dose``.
+        Inclusive dose threshold in the same units as `dose`.
 
     Returns
     -------
     volume_percent : float
         Percentage of selected voxels for which dose is greater than or equal
-        to ``dose_threshold``. An empty mask returns ``NaN``.
+        to `dose_threshold`. An empty mask returns `NaN`.
 
     Raises
     ------
@@ -198,13 +198,13 @@ def mean_dose(dose: torch.Tensor | np.ndarray, mask: torch.Tensor | np.ndarray) 
         Dose distribution in physical dose units, normally Gy.
 
     mask : torch.Tensor | np.ndarray
-        Binary structure mask on the same grid as ``dose``.
+        Binary structure mask on the same grid as `dose`.
 
     Returns
     -------
     mean_value : float
-        Mean selected dose in the same units as ``dose``. An empty mask
-        returns ``NaN``.
+        Mean selected dose in the same units as `dose`. An empty mask
+        returns `NaN`.
 
     Raises
     ------
@@ -228,13 +228,13 @@ def maximum_dose(dose: torch.Tensor | np.ndarray, mask: torch.Tensor | np.ndarra
         Dose distribution in physical dose units, normally Gy.
 
     mask : torch.Tensor | np.ndarray
-        Binary structure mask on the same grid as ``dose``.
+        Binary structure mask on the same grid as `dose`.
 
     Returns
     -------
     maximum_value : float
-        Maximum selected dose in the same units as ``dose``. An empty mask
-        returns ``NaN``.
+        Maximum selected dose in the same units as `dose`. An empty mask
+        returns `NaN`.
 
     Raises
     ------
@@ -262,7 +262,7 @@ def _clinical_metric_values(
         Three-dimensional dose distribution in physical dose units.
 
     mask : torch.Tensor
-        Boolean or binary structure mask on the same grid as ``dose``.
+        Boolean or binary structure mask on the same grid as `dose`.
 
     config : TestingConfig
         Configuration providing the requested Dx volume percentages and Vx
@@ -278,7 +278,7 @@ def _clinical_metric_values(
     ------
     ValueError
         If the dose and mask shapes differ or a configured Dx volume
-        percentage is outside ``[0, 100]``.
+        percentage is outside `[0, 100]`.
     """
 
     metrics = {
@@ -324,13 +324,13 @@ def _append_single_dose_rows(
     Returns
     -------
     None
-        Rows are appended to ``rows`` in place. Shape-mismatched masks are
+        Rows are appended to `rows` in place. Shape-mismatched masks are
         logged and skipped.
 
     Raises
     ------
     ValueError
-        If a configured Dx volume percentage is outside ``[0, 100]``.
+        If a configured Dx volume percentage is outside `[0, 100]`.
     """
 
     # Keep only the current dose on the metric device; masks move one at a time.
@@ -459,7 +459,7 @@ def _evaluate_dose_on_generated_structures(
         Configuration containing generated CT, structure, and metric settings.
 
     dose_source : str
-        Source name recorded in every output row. ``"base_fraction_1"`` makes
+        Source name recorded in every output row. `"base_fraction_1"` makes
         the clinical fraction-1 dose the patient-level fallback.
 
     warped_mask_cache : WarpedStructureMaskCache
@@ -578,9 +578,9 @@ def evaluate_original_anatomy_comparison(config: TestingConfig) -> None:
     For every patient with an unambiguous candidate and clinical planning
     dose, calculate the configured clinical metrics using the original
     fraction-1 structure masks. Exactly one candidate dose and one clinical
-    fraction-1 dose are accepted per patient; duplicates raise ``ValueError``.
+    fraction-1 dose are accepted per patient; duplicates raise `ValueError`.
     Detailed values and differences are written to
-    ``original_anatomy_comparison.csv`` in ``config.metrics_dir``. Patients
+    `original_anatomy_comparison.csv` in `config.metrics_dir`. Patients
     with missing candidate doses, masks, or incompatible dose shapes are
     skipped.
 
@@ -599,7 +599,7 @@ def evaluate_original_anatomy_comparison(config: TestingConfig) -> None:
         If no relevant candidate or clinical fraction-1 dose files are found,
         more than one relevant dose resolves to the same patient ID, a selected
         dose is invalid, or a configured Dx percentage is outside
-        ``[0, 100]``.
+        `[0, 100]`.
     """
 
     candidates = collect_single_dose_per_patient(config.predicted_dose_dir, planning_only=False)
@@ -653,7 +653,7 @@ def evaluate_scenario_robustness(
     evaluated on observed real-fraction and generated-anatomy structure masks.
     If a patient has no candidate dose, its clinical fraction-1 dose is used as
     a fallback. Detailed and across-scenario summary CSV files are written
-    under ``config.metrics_dir``.
+    under `config.metrics_dir`.
 
     Parameters
     ----------
@@ -673,7 +673,7 @@ def evaluate_scenario_robustness(
     ValueError
         If no clinical fraction-1 dose files are found, more than one relevant
         dose resolves to the same patient ID, a selected dose is invalid, or a
-        configured Dx percentage is outside ``[0, 100]``; also if generated
+        configured Dx percentage is outside `[0, 100]`; also if generated
         scenario rows omit columns required for the summary.
     """
 
@@ -699,7 +699,7 @@ def evaluate_base_dose_smoke_test(
     The numerical dose is held fixed while structure masks come from the
     original fraction, observed follow-up fractions, and generated anatomies.
     This calculation does not require predicted doses. It writes detailed and
-    summary CSV files under ``config.metrics_dir``.
+    summary CSV files under `config.metrics_dir`.
 
     Parameters
     ----------
@@ -719,7 +719,7 @@ def evaluate_base_dose_smoke_test(
     ValueError
         If no clinical fraction-1 dose files are found, more than one dose
         resolves to the same patient ID, a selected dose is invalid, or a
-        configured Dx percentage is outside ``[0, 100]``.
+        configured Dx percentage is outside `[0, 100]`.
 
     KeyError
         If generated smoke-test rows omit a column required for comparison.

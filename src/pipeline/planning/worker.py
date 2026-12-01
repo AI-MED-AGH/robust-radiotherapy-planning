@@ -18,14 +18,14 @@ def _load_anatomies(entries: dict[str, Any]) -> dict[int, tuple[Any, dict[int, A
     """
     Load the scenario CTs and structure masks listed in a worker request.
 
-    CTs are validated and reoriented to canonical RAS+ by ``load_ct``. The
+    CTs are validated and reoriented to canonical RAS+ by `load_ct`. The
     masks are loaded as stored and must already match the canonical CT grid.
 
     Parameters
     ----------
     entries : dict[str, Any]
-        The request's ``anatomies`` mapping. Each scenario index maps to an
-        entry with a ``ct_path`` and a ``masks`` mapping from structure labels
+        The request's `anatomies` mapping. Each scenario index maps to an
+        entry with a `ct_path` and a `masks` mapping from structure labels
         to NIfTI paths. JSON represents both indices and labels as strings.
 
     Returns
@@ -37,10 +37,10 @@ def _load_anatomies(entries: dict[str, Any]) -> dict[int, tuple[Any, dict[int, A
     Raises
     ------
     KeyError
-        If an anatomy entry is missing ``ct_path`` or ``masks``.
+        If an anatomy entry is missing `ct_path` or `masks`.
     ValueError
         If an index or label cannot be parsed as an integer or a CT fails
-        the value or grid checks in ``load_ct``.
+        the value or grid checks in `load_ct`.
     OSError, nibabel.filebasedimages.ImageFileError
         If a CT or mask cannot be opened as an image.
     """
@@ -57,7 +57,7 @@ def run_request(request_path: Path) -> Path:
     """
     Run one patient's OpenTPS planning and dose-recalculation request.
 
-    This worker deliberately avoids importing PyTorch and ``pipeline.config``.
+    This worker deliberately avoids importing PyTorch and `pipeline.config`.
     On Windows, loading PyTorch and OpenTPS's MKL/OpenMP dependencies in one
     process can abort the interpreter, so the parent process passes data using
     NIfTI files and JSON request/result files.
@@ -66,7 +66,7 @@ def run_request(request_path: Path) -> Path:
     planning and generated anatomies with their masks, selected scenario sets,
     and real fraction CTs. For each scenario set, this function optimizes a plan
     on the planning and selected generated anatomies, then calculates doses on
-    generated and real CTs. It writes a sibling ``result.json`` containing plan
+    generated and real CTs. It writes a sibling `result.json` containing plan
     and dose records.
 
     Parameters
@@ -77,7 +77,7 @@ def run_request(request_path: Path) -> Path:
     Returns
     -------
     Path
-        Path to the generated ``result.json`` file.
+        Path to the generated `result.json` file.
 
     Raises
     ------

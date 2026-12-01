@@ -100,7 +100,6 @@ def load_checkpoint(
 
     KeyError
         If required tracking keys are missing from the parsed payload dictionary.
-
     """
 
     file_path = Path(file)
@@ -388,6 +387,7 @@ def main() -> None:
 
         python -m src.training.train_rflow
     """
+    
     config = TrainingConfig()
 
     train(config)

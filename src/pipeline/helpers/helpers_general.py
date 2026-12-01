@@ -95,7 +95,7 @@ def is_planning_ct_path(path: str | Path) -> bool:
     """
     Determine whether a CT path identifies the planning scan.
 
-    A planning CT is identified by the ``"fraction_1_"`` marker in its
+    A planning CT is identified by the `"fraction_1_"` marker in its
     filename.
 
     Parameters
@@ -106,7 +106,7 @@ def is_planning_ct_path(path: str | Path) -> bool:
     Returns
     -------
     bool
-        ``True`` when the filename denotes a planning CT; otherwise, ``False``.
+        `True` when the filename denotes a planning CT; otherwise, `False`.
     """
 
     return "fraction_1_" in Path(path).name
@@ -221,7 +221,8 @@ def extract_patient_id(path: str | Path) -> str:
 
 
 def exclude_planning_cts(ct_groups: dict[str, list[Path]]) -> dict[str, list[Path]]:
-    """Return CT groups with planning CT tensors removed.
+    """
+        Return CT groups with planning CT tensors removed.
 
     The returned dictionary preserves every patient key and the order of each
     patient's non-planning CT paths.
@@ -336,8 +337,8 @@ def _to_tensor_hu(
     Convert a CT tensor to rounded HU values on a target device.
 
     This helper supports tensors already in HU-like units as well as tensors
-    normalized to ``[0, 1]``. Normalized tensors are linearly rescaled to
-    ``[data_min, data_max]``.
+    normalized to `[0, 1]`. Normalized tensors are linearly rescaled to
+    `[data_min, data_max]`.
 
     Parameters
     ----------
@@ -356,13 +357,13 @@ def _to_tensor_hu(
     Returns
     -------
     torch.Tensor
-        Float tensor of rounded HU values on ``device``.
+        Float tensor of rounded HU values on `device`.
 
     Raises
     ------
     ValueError
-        If the tensor is empty, contains non-finite values, or ``data_min`` is
-        greater than or equal to ``data_max``.
+        If the tensor is empty, contains non-finite values, or `data_min` is
+        greater than or equal to `data_max`.
     """
 
     if tensor.numel() == 0:
@@ -404,7 +405,7 @@ def load_hu_tensor(
     Returns
     -------
     torch.Tensor
-        CT tensor in rounded HU values on ``device``.
+        CT tensor in rounded HU values on `device`.
     """
 
     return _to_tensor_hu(

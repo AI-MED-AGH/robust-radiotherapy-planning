@@ -90,7 +90,7 @@ def load_warped_structure_masks(
     Returns
     -------
     masks : dict[int, torch.Tensor] | None
-        CPU Boolean masks, or ``None`` when no file is indexed. An index miss
+        CPU Boolean masks, or `None` when no file is indexed. An index miss
         performs no filesystem access. Loaded tensors are owned by the caller
         and are not stored in the index.
 
@@ -171,12 +171,12 @@ class StructureRegistrationResult:
         Path to the generated CT tensor associated with this result.
 
     gen_ct : torch.Tensor | None
-        Generated CT tensor loaded on CPU, or ``None`` when registration was
+        Generated CT tensor loaded on CPU, or `None` when registration was
         skipped before a valid transform could be produced.
 
     transform : Any | None
         SimpleITK transform mapping generated/fixed-grid points into
-        planning/moving CT space, or ``None`` when registration was skipped.
+        planning/moving CT space, or `None` when registration was skipped.
 
     info_message : str | None, optional
         Informational log message to emit after the result is consumed.
@@ -337,13 +337,13 @@ def load_structure_label_map(path: Path, transform: Compose) -> torch.Tensor:
 
     transform : Compose
         Label-map preprocessing transform returned by
-        ``get_structure_label_transform``.
+        `get_structure_label_transform`.
 
     Returns
     -------
     label_map : torch.Tensor
         Integer 3D label map on CPU with shape matching
-        ``config.target_image_size``.
+        `config.target_image_size`.
     """
 
     transformed = transform({"label": str(path)})
@@ -435,8 +435,8 @@ def structure_path_for_ct(ct_path: Path, config: TestingConfig) -> Path:
     """
     Resolve the original structure label-map path for a processed CT tensor.
 
-    Processed CT tensors are saved as ``.pt`` files, while structure label maps
-    remain in the original ``STRUCTURES`` tree as ``.nii.gz`` files. This helper
+    Processed CT tensors are saved as `.pt` files, while structure label maps
+    remain in the original `STRUCTURES` tree as `.nii.gz` files. This helper
     maps the processed tensor filename back to the matching original structure
     filename using the patient ID and fraction name.
 
@@ -444,10 +444,10 @@ def structure_path_for_ct(ct_path: Path, config: TestingConfig) -> Path:
     ----------
     ct_path : Path
         Processed CT tensor path, for example
-        ``Patient_01_fraction_2_.pt``.
+        `Patient_01_fraction_2_.pt`.
 
     config : TestingConfig
-        Pipeline configuration containing ``structures_root``.
+        Pipeline configuration containing `structures_root`.
 
     Returns
     -------
@@ -464,8 +464,8 @@ def _tensor_to_sitk_image(tensor: torch.Tensor, config: TestingConfig, pixel_id:
     """
     Convert a pipeline tensor to a SimpleITK image.
 
-    Pipeline tensors use shape ``[H, W, D]``. Transposing with ``(2, 1, 0)``
-    produces an array ordered as ``[D, W, H]``. SimpleITK interprets array
+    Pipeline tensors use shape `[H, W, D]`. Transposing with `(2, 1, 0)`
+    produces an array ordered as `[D, W, H]`. SimpleITK interprets array
     axes as z/y/x, so image x/y/z correspond to tensor H/W/D. Spacing is
     assigned unchanged and must describe voxel spacing along those axes.
     Assigning spacing does not resample voxel data.
@@ -473,14 +473,14 @@ def _tensor_to_sitk_image(tensor: torch.Tensor, config: TestingConfig, pixel_id:
     Parameters
     ----------
     tensor : torch.Tensor
-        Pipeline image or mask tensor with shape ``[H, W, D]``.
+        Pipeline image or mask tensor with shape `[H, W, D]`.
 
     config : TestingConfig
         Pipeline configuration containing voxel spacing.
 
     pixel_id : int
-        SimpleITK pixel type, usually ``sitk.sitkFloat32`` for CT images or
-        ``sitk.sitkUInt8`` for masks.
+        SimpleITK pixel type, usually `sitk.sitkFloat32` for CT images or
+        `sitk.sitkUInt8` for masks.
 
     Returns
     -------
@@ -499,11 +499,11 @@ def _tensor_to_sitk_image(tensor: torch.Tensor, config: TestingConfig, pixel_id:
 
 def _sitk_image_to_tensor(image: sitk.Image) -> torch.Tensor:
     """
-    Convert a SimpleITK image to a pipeline tensor with shape ``[H, W, D]``.
+    Convert a SimpleITK image to a pipeline tensor with shape `[H, W, D]`.
 
     SimpleITK array extraction returns axes in z/y/x order. Transposing with
-    ``(2, 1, 0)`` produces x/y/z order, reversing the axis conversion in
-    ``_tensor_to_sitk_image`` and restoring the original pipeline tensor axes.
+    `(2, 1, 0)` produces x/y/z order, reversing the axis conversion in
+    `_tensor_to_sitk_image` and restoring the original pipeline tensor axes.
 
     Parameters
     ----------
@@ -513,8 +513,8 @@ def _sitk_image_to_tensor(image: sitk.Image) -> torch.Tensor:
     Returns
     -------
     tensor : torch.Tensor
-        Tensor with axes in image x/y/z order, or shape ``[H, W, D]`` for an
-        image created by ``_tensor_to_sitk_image``.
+        Tensor with axes in image x/y/z order, or shape `[H, W, D]` for an
+        image created by `_tensor_to_sitk_image`.
     """
 
     arr = sitk.GetArrayFromImage(image)
@@ -590,7 +590,7 @@ def _multiscale_demons(
     Parameters
     ----------
     registration_algorithm : DemonsRegistrationAlgorithm
-        SimpleITK demons registration filter with an ``Execute`` method.
+        SimpleITK demons registration filter with an `Execute` method.
 
     fixed_image : sitk.Image
         SimpleITK fixed image defining the output spatial domain.
@@ -739,7 +739,7 @@ def warp_planning_mask_to_generated_ct(
     Warp a planning structure mask into generated CT space.
 
     The transform maps each generated-grid output point back into planning
-    mask space, which is the direction expected by ``sitk.Resample``.
+    mask space, which is the direction expected by `sitk.Resample`.
     Nearest-neighbor interpolation is used to preserve binary mask labels.
 
     Parameters
@@ -760,8 +760,8 @@ def warp_planning_mask_to_generated_ct(
     Returns
     -------
     warped_mask : torch.Tensor
-        Boolean 3D mask with the same shape as ``generated_ct``, whose grid
-        defines the output geometry through ``SetReferenceImage``.
+        Boolean 3D mask with the same shape as `generated_ct`, whose grid
+        defines the output geometry through `SetReferenceImage`.
     """
 
     # The generated CT is used only as the reference grid: size, spacing,

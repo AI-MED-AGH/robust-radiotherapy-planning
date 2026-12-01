@@ -117,9 +117,9 @@ def collect_original_cts(original_ct_dir: Path, *, allow_empty: bool = False) ->
         files.
 
     allow_empty : bool, optional
-        If ``True``, an existing directory without CT tensors returns an
-        empty dictionary. Defaults to ``False``. A missing directory still
-        raises ``FileNotFoundError``.
+        If `True`, an existing directory without CT tensors returns an
+        empty dictionary. Defaults to `False`. A missing directory still
+        raises `FileNotFoundError`.
 
     Returns
     -------
@@ -143,7 +143,7 @@ def collect_original_cts(original_ct_dir: Path, *, allow_empty: bool = False) ->
         If `original_ct_dir` does not exist.
 
     ValueError
-        If no `.pt` files are found and ``allow_empty`` is ``False``.
+        If no `.pt` files are found and `allow_empty` is `False`.
     """
 
     if not original_ct_dir.exists():
