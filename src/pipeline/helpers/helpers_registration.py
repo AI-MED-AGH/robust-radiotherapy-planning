@@ -64,8 +64,7 @@ def save_warped_structure_masks(
         raise ValueError(f"Cannot cache incomplete warped masks for {generated_ct_path}")
     cache_path = config.warped_structure_cache_dir / generated_ct_path.relative_to(config.generated_ct_dir)
     cache_path.parent.mkdir(parents=True, exist_ok=True)
-    with cache_path.open("wb") as output:
-        save_pt({label: masks[label].bool() for label in config.structure_labels}, output)
+    save_pt({label: masks[label].bool() for label in config.structure_labels}, cache_path)
     cache[generated_ct_path] = cache_path
 
 

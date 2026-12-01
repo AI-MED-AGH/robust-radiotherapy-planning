@@ -242,6 +242,43 @@ def exclude_planning_cts(ct_groups: dict[str, list[Path]]) -> dict[str, list[Pat
     }
 
 
+def parse_tensor(tensor: torch.Tensor) -> torch.Tensor:
+    """
+    Normalize the shape of a given Tensor.
+
+    This helper parses tensors used by different stages of the MAISI testing
+    pipeline to a unified shape.
+
+    Shape handling:
+    - If the tensor has 5 dimensions, the first dimension is treated as a
+      batch dimension and removed.
+    - If the tensor has 4 dimensions, the first dimension is treated as a
+      channel dimension and removed.
+    - The returned tensor is always converted to float and moved to CPU.
+
+    Parameters
+    ----------
+    tensor : torch.Tensor
+        The torch.Tensor to parse.
+
+    Returns
+    -------
+    tensor : torch.Tensor
+        Parsed tensor as a CPU float tensor, usually with shape:
+        `(D, H, W)` or equivalent spatial dimensions.
+    """
+
+    # Remove batch dimension if present
+    if tensor.ndim == 5:
+        tensor = tensor[0]
+
+    # Remove channel dimension if present
+    if tensor.ndim == 4:
+        tensor = tensor[0]
+
+    return tensor
+
+
 def load_tensor(path: str | Path) -> torch.Tensor:
     """
     Load a tensor from a `.pt` file and normalize its shape.
@@ -286,15 +323,7 @@ def load_tensor(path: str | Path) -> torch.Tensor:
 
     tensor = tensor.float()
 
-    # Remove batch dimension if present
-    if tensor.ndim == 5:
-        tensor = tensor[0]
-
-    # Remove channel dimension if present
-    if tensor.ndim == 4:
-        tensor = tensor[0]
-
-    return tensor
+    return parse_tensor(tensor)
 
 
 def _to_tensor_hu(
