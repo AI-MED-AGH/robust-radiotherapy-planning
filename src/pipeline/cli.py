@@ -325,6 +325,7 @@ def build_config(args: argparse.Namespace) -> MaisiTestingConfig:
     for attribute in (
         "opentps_config_path",
         "generated_ct_dir",
+        "atlas-dvf-dir",
         "predicted_dose_dir",
         "warped_structure_cache_dir",
         "dose_root",
