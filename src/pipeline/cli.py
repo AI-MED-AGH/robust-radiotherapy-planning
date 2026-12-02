@@ -1,7 +1,7 @@
 import argparse
 from pathlib import Path
 
-from src.pipeline.config import MaisiTestingConfig
+from src.pipeline.config import TestingConfig
 from src.pipeline.data.prepare_test_data import prepare_test_data
 from src.pipeline.evaluation.metrics import evaluate_doses, evaluate_generated_cts
 from src.pipeline.inference.encode_data import encode_data
@@ -260,7 +260,7 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def build_config(args: argparse.Namespace) -> MaisiTestingConfig:
+def build_config(args: argparse.Namespace) -> TestingConfig:
     """
     Build a MAISI testing configuration from parsed CLI arguments.
 
@@ -341,14 +341,14 @@ def build_config(args: argparse.Namespace) -> MaisiTestingConfig:
         if path is not None:
             path_overrides[attribute] = path
 
-    config = MaisiTestingConfig(path_overrides=path_overrides, **config_kwargs)
+    config = TestingConfig(path_overrides=path_overrides, **config_kwargs)
 
     return config
 
 
 def run_stage(
     stage: PipelineStage,
-    config: MaisiTestingConfig,
+    config: TestingConfig,
 ) -> None:
     """
     Run one selected MAISI testing pipeline stage.

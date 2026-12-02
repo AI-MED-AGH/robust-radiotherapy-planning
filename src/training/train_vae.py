@@ -17,7 +17,7 @@ from torch.utils.data.distributed import DistributedSampler
 
 from src.data_utils import sliding_window_inference
 from src.tensor_io import save_pt
-from src.training.helpers.config import MaisiTrainingConfig
+from src.training.helpers.config import TrainingConfig
 from src.training.helpers.data_loading import get_ct_dataloaders
 from src.training.helpers.distributed_learning import init_distributed, synchronize_loss
 from src.training.helpers.ema import EMA
@@ -165,7 +165,7 @@ def load_checkpoint(
     )
 
 
-def train(config: MaisiTrainingConfig) -> None:
+def train(config: TrainingConfig) -> None:
     """
     Main training pipeline execution sequence for the MAISI VAE architecture.
 
@@ -524,7 +524,7 @@ def main() -> None:
 
         python -m src.training.train_vae
     """
-    config = MaisiTrainingConfig()
+    config = TrainingConfig()
 
     train(config)
 

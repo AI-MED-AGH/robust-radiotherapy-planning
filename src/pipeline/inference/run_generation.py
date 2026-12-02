@@ -19,7 +19,7 @@ from tqdm import tqdm
 
 from src.data_utils import sliding_window_inference
 from src.pca_registration import invert_dvf, warp_field_with_dvf
-from src.pipeline.config import MaisiTestingConfig
+from src.pipeline.config import TestingConfig
 from src.pipeline.helpers.helpers_general import clean_pipeline_memory, clear_directory_contents, load_tensor
 from src.pipeline.inference.encode_data import load_vae_model
 from src.tensor_io import save_pt
@@ -103,7 +103,7 @@ class PatientConditionDataset(TorchDataset[tuple[torch.Tensor, str]]):
 
 def postprocess_ct(
     ct_normalized: torch.Tensor,
-    config: MaisiTestingConfig,
+    config: TestingConfig,
 ) -> torch.Tensor:
     """
     Map a normalized `[0, 1]` CT tensor back into the configured physical HU range.
@@ -145,7 +145,7 @@ def postprocess_ct(
 
 
 def load_rflow_model(
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     device: torch.device,
 ) -> DiffusionModelUNetMaisi:
     """
@@ -208,7 +208,7 @@ def load_rflow_model(
 def decode_latent_to_ct(
     z_t: torch.Tensor,
     vae_model: AutoencoderKlMaisi,
-    config: MaisiTestingConfig,
+    config: TestingConfig,
 ) -> torch.Tensor:
     """
     Decode a generated latent tensor back into CT image space.
@@ -257,7 +257,7 @@ def decode_latent_to_ct(
     return postprocess_ct(reconstructed_ct, config)
 
 
-def generate_image_flow_cts(config: MaisiTestingConfig) -> None:
+def generate_image_flow_cts(config: TestingConfig) -> None:
     """
     Generate CT variants from planning CT latent conditions.
 
@@ -507,7 +507,7 @@ def load_pca_model_directory(
     }
 
 
-def generate_pca_cts(config: MaisiTestingConfig) -> None:
+def generate_pca_cts(config: TestingConfig) -> None:
     """
     Generate CT variants by sampling DVFs from the Atlas-space PCA model
     and warping each patient's planning CT.
@@ -619,7 +619,7 @@ def generate_pca_cts(config: MaisiTestingConfig) -> None:
     clean_pipeline_memory()
 
 
-def run_generation(config: MaisiTestingConfig) -> None:
+def run_generation(config: TestingConfig) -> None:
     """
     Generate CT variants according to `config.model_type`.
 

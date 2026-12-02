@@ -17,7 +17,7 @@ from monai.transforms import (  # type: ignore[attr-defined]
     SpatialPadd,
 )
 
-from src.pipeline.config import MaisiTestingConfig
+from src.pipeline.config import TestingConfig
 from src.pipeline.helpers.helpers_general import extract_patient_id, load_hu_tensor
 from src.pipeline.helpers.helpers_metrics import as_metric_tensor, resolve_metric_device
 from src.tensor_io import save_pt
@@ -28,7 +28,7 @@ WarpedStructureMaskCache = dict[Path, Path]
 
 
 def save_warped_structure_masks(
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     generated_ct_path: Path,
     masks: dict[int, torch.Tensor],
     cache: WarpedStructureMaskCache,
@@ -69,7 +69,7 @@ def save_warped_structure_masks(
 
 
 def load_warped_structure_masks(
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     generated_ct_path: Path,
     cache: WarpedStructureMaskCache,
 ) -> dict[int, torch.Tensor] | None:
@@ -214,7 +214,7 @@ class PatientContextManager:
     def __init__(
         self,
         specs: dict[str, dict[str, Any]],
-        config: MaisiTestingConfig,
+        config: TestingConfig,
         structure_transform: Any,
         cpu_device: torch.device,
     ) -> None:
@@ -284,7 +284,7 @@ class PatientContextManager:
             del self._cache[pid]
 
 
-def get_structure_label_transform(config: MaisiTestingConfig) -> Compose:
+def get_structure_label_transform(config: TestingConfig) -> Compose:
     """
     Create the preprocessing transform for structure label maps.
 
@@ -431,7 +431,7 @@ def as_binary_mask_pair(
     return pred_t, ref_t
 
 
-def structure_path_for_ct(ct_path: Path, config: MaisiTestingConfig) -> Path:
+def structure_path_for_ct(ct_path: Path, config: TestingConfig) -> Path:
     """
     Resolve the original structure label-map path for a processed CT tensor.
 
@@ -460,7 +460,7 @@ def structure_path_for_ct(ct_path: Path, config: MaisiTestingConfig) -> Path:
     return config.structures_root / patient_id / structure_name
 
 
-def _tensor_to_sitk_image(tensor: torch.Tensor, config: MaisiTestingConfig, pixel_id: int) -> sitk.Image:
+def _tensor_to_sitk_image(tensor: torch.Tensor, config: TestingConfig, pixel_id: int) -> sitk.Image:
     """
     Convert a pipeline tensor to a SimpleITK image.
 
@@ -670,7 +670,7 @@ def _multiscale_demons(
 def register_planning_ct_to_generated_ct(
     planning_ct: torch.Tensor,
     generated_ct: torch.Tensor,
-    config: MaisiTestingConfig,
+    config: TestingConfig,
 ) -> Any:
     """
     Register a planning CT to a generated CT.
@@ -733,7 +733,7 @@ def warp_planning_mask_to_generated_ct(
     planning_mask: torch.Tensor,
     generated_ct: torch.Tensor,
     transform: Any,
-    config: MaisiTestingConfig,
+    config: TestingConfig,
 ) -> torch.Tensor:
     """
     Warp a planning structure mask into generated CT space.
@@ -783,7 +783,7 @@ def calculate_structure_registration_result(
     gen_path: Path,
     patient_id: str,
     planning_ct: torch.Tensor,
-    config: MaisiTestingConfig,
+    config: TestingConfig,
 ) -> StructureRegistrationResult:
     """
     Load one generated CT and calculate its planning-to-generated transform.

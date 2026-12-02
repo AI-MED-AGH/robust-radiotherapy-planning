@@ -7,10 +7,10 @@ from tqdm import tqdm
 
 from src.pca_registration import compute_bspline_dvf
 from src.tensor_io import save_pt
-from src.training.helpers.config import MaisiTrainingConfig
+from src.training.helpers.config import TrainingConfig
 
 
-def generate_and_save_all_dvfs(config: MaisiTrainingConfig) -> None:
+def generate_and_save_all_dvfs(config: TrainingConfig) -> None:
     """
     Batch-generate inter-patient and intra-patient non-rigid deformation fields across a CT dataset.
 
@@ -103,7 +103,7 @@ def main() -> None:
         python -m src.training.prepare_dvfs
     """
 
-    config = MaisiTrainingConfig()
+    config = TrainingConfig()
     generate_and_save_all_dvfs(config)
 
 

@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-from src.pipeline.config import MaisiTestingConfig
+from src.pipeline.config import TestingConfig
 from src.pipeline.helpers.helpers_doses import (
     DoseComparisonData,
     collect_single_dose_per_patient,
@@ -41,7 +41,7 @@ logger = logging.getLogger(__name__)
 def dose_volume_histogram(
     dose: torch.Tensor | np.ndarray,
     mask: torch.Tensor | np.ndarray,
-    config: MaisiTestingConfig,
+    config: TestingConfig,
 ) -> pd.DataFrame:
     """
     Calculate a cumulative DVH for a masked volume.
@@ -251,7 +251,7 @@ def maximum_dose(dose: torch.Tensor | np.ndarray, mask: torch.Tensor | np.ndarra
 def _clinical_metric_values(
     dose: torch.Tensor,
     mask: torch.Tensor,
-    config: MaisiTestingConfig,
+    config: TestingConfig,
 ) -> dict[str, float]:
     """
     Calculate configured clinical metrics inside one structure mask.
@@ -298,7 +298,7 @@ def _append_single_dose_rows(
     rows: list[dict[str, Any]],
     dose: torch.Tensor,
     masks: dict[int, torch.Tensor],
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     metadata: dict[str, Any],
 ) -> None:
     """
@@ -354,7 +354,7 @@ def _append_single_dose_rows(
 def _evaluate_dose_on_real_structures(
     dose_groups: dict[str, Path],
     reference_groups: dict[str, Path],
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     dose_source: str,
     force_clinical: bool = False,
 ) -> list[dict[str, Any]]:
@@ -440,7 +440,7 @@ def _evaluate_dose_on_real_structures(
 def _evaluate_dose_on_generated_structures(
     dose_groups: dict[str, Path],
     reference_groups: dict[str, Path],
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     dose_source: str,
     warped_mask_cache: WarpedStructureMaskCache,
 ) -> list[dict[str, Any]]:
@@ -571,7 +571,7 @@ def _evaluate_dose_on_generated_structures(
     return rows
 
 
-def evaluate_original_anatomy_comparison(config: MaisiTestingConfig) -> None:
+def evaluate_original_anatomy_comparison(config: TestingConfig) -> None:
     """
     Compare patient-level candidate and clinical doses on fraction-1 structures.
 
@@ -643,7 +643,7 @@ def evaluate_original_anatomy_comparison(config: MaisiTestingConfig) -> None:
 
 
 def evaluate_scenario_robustness(
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     warped_mask_cache: WarpedStructureMaskCache | None = None,
 ) -> None:
     """
@@ -690,7 +690,7 @@ def evaluate_scenario_robustness(
 
 
 def evaluate_base_dose_smoke_test(
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     warped_mask_cache: WarpedStructureMaskCache | None = None,
 ) -> None:
     """
@@ -747,7 +747,7 @@ def evaluate_base_dose_smoke_test(
 def calculate_dose_evaluation_metrics(
     predicted: dict[str, Path],
     references: dict[str, Path],
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     warped_mask_cache: WarpedStructureMaskCache | None = None,
 ) -> None:
     """
@@ -1052,7 +1052,7 @@ def calculate_dose_evaluation_metrics(
 
 
 def evaluate_predicted_doses(
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     warped_mask_cache: WarpedStructureMaskCache | None = None,
 ) -> None:
     """

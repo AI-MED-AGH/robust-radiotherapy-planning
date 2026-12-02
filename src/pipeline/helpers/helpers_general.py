@@ -8,7 +8,7 @@ from typing import Any, TypeVar, cast
 import torch
 from tqdm import tqdm
 
-from src.pipeline.config import MaisiTestingConfig
+from src.pipeline.config import TestingConfig
 
 _Task = TypeVar("_Task")
 _Result = TypeVar("_Result")
@@ -384,7 +384,7 @@ def _to_tensor_hu(
 
 def load_hu_tensor(
     path: Path,
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     device: torch.device,
 ) -> torch.Tensor:
     """

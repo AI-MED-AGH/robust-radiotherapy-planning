@@ -12,7 +12,7 @@ from tqdm import tqdm
 
 from src.data_utils import LoadProcessedTensord, sliding_window_inference
 from src.pca_registration import compute_bspline_dvf
-from src.pipeline.config import MaisiTestingConfig
+from src.pipeline.config import TestingConfig
 from src.pipeline.helpers.helpers_general import (
     clean_pipeline_memory,
     clear_directory_contents,
@@ -23,7 +23,7 @@ from src.tensor_io import save_pt
 
 
 def build_processed_ct_loader(
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     save_dir: Path | None = None,
     batch_size: int = 1,
 ) -> ThreadDataLoader:
@@ -119,7 +119,7 @@ def build_processed_ct_loader(
 
 
 def load_vae_model(
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     device: torch.device,
 ) -> AutoencoderKlMaisi:
     """
@@ -174,7 +174,7 @@ def load_vae_model(
     return vae_model
 
 
-def encode_latents(config: MaisiTestingConfig) -> None:
+def encode_latents(config: TestingConfig) -> None:
     """
     Encode processed planning CTs into latent representations using MAISI VAE.
 
@@ -306,7 +306,7 @@ def load_atlas_ct(pca_model_dir: Path) -> torch.Tensor:
     return load_tensor(atlas_ct_path)
 
 
-def encode_atlas_dvf(config: MaisiTestingConfig) -> None:
+def encode_atlas_dvf(config: TestingConfig) -> None:
     """
     Fit B-spline DVFs between the Atlas CT and processed planning CTs.
 
@@ -365,7 +365,7 @@ def encode_atlas_dvf(config: MaisiTestingConfig) -> None:
     clean_pipeline_memory()
 
 
-def encode_data(config: MaisiTestingConfig) -> None:
+def encode_data(config: TestingConfig) -> None:
     """
     Encode processed planning CTs according to `config.model_type`.
 

@@ -15,7 +15,7 @@ MODEL_TYPE = get_args(ModelType)
 
 
 @dataclass
-class MaisiTestingConfig:
+class TestingConfig:
     """
     Store configuration for the CT image-to-image testing pipeline.
 

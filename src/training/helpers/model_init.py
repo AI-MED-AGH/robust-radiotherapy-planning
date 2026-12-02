@@ -9,10 +9,10 @@ from monai.apps.generation.maisi.networks.diffusion_model_unet_maisi import Diff
 from monai.networks.nets import PatchDiscriminator  # type: ignore[attr-defined]
 from monai.networks.utils import normal_init
 
-from src.training.helpers.config import MaisiTrainingConfig
+from src.training.helpers.config import TrainingConfig
 
 
-def vae_init(config: MaisiTrainingConfig) -> AutoencoderKlMaisi:
+def vae_init(config: TrainingConfig) -> AutoencoderKlMaisi:
     """
     Initialize the MAISI Variational Autoencoder (VAE) model and apply normal weight initialization.
 
@@ -32,7 +32,7 @@ def vae_init(config: MaisiTrainingConfig) -> AutoencoderKlMaisi:
     return model
 
 
-def discriminator_init(config: MaisiTrainingConfig) -> PatchDiscriminator:
+def discriminator_init(config: TrainingConfig) -> PatchDiscriminator:
     """
     Initialize the Patch Discriminator model for adversarial training.
 
@@ -51,7 +51,7 @@ def discriminator_init(config: MaisiTrainingConfig) -> PatchDiscriminator:
     return model
 
 
-def unet_init(config: MaisiTrainingConfig) -> DiffusionModelUNetMaisi:
+def unet_init(config: TrainingConfig) -> DiffusionModelUNetMaisi:
     """
     Initialize the MAISI UNet Diffusion model, load pre-trained foundation weights,
     and adapt the input layer convolution matrix to support expanded multi-channel conditions.

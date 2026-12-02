@@ -13,7 +13,7 @@ import nibabel as nib
 import numpy as np
 import torch
 
-from src.pipeline.config import MaisiTestingConfig
+from src.pipeline.config import TestingConfig
 from src.pipeline.helpers.helpers_general import (
     clear_directory_contents,
     extract_patient_id,
@@ -172,7 +172,7 @@ def _nifti(root: Path, patient: str, stem: str) -> Path:
     return matches[0]
 
 
-def collect_planning_inputs(config: MaisiTestingConfig, settings: OpenTPSSettings) -> list[_PatientInputs]:
+def collect_planning_inputs(config: TestingConfig, settings: OpenTPSSettings) -> list[_PatientInputs]:
     """
     Collect planning inputs for the patients and fractions in the prepared split.
 
@@ -266,7 +266,7 @@ def _generated_anatomy(
     planning_masks: dict[int, Any],
     planning_tensor: torch.Tensor,
     grid: Any,
-    config: MaisiTestingConfig,
+    config: TestingConfig,
 ) -> tuple[Any, dict[int, Any]]:
     """
     Build a full CT and deformed structure masks for one generated anatomy.
@@ -445,7 +445,7 @@ def _write_patient_request(
     return request_path
 
 
-def generate_robust_doses(config: MaisiTestingConfig) -> Path:
+def generate_robust_doses(config: TestingConfig) -> Path:
     """
     Optimize robust plans and recalculate their doses on generated and real CTs.
 

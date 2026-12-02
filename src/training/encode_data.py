@@ -5,7 +5,7 @@ from tqdm import tqdm
 
 from src.data_utils import sliding_window_inference
 from src.tensor_io import save_pt
-from src.training.helpers.config import MaisiTrainingConfig
+from src.training.helpers.config import TrainingConfig
 from src.training.helpers.data_loading import get_ct_dataloaders
 from src.training.helpers.model_init import vae_init
 
@@ -15,7 +15,7 @@ torch.backends.cudnn.benchmark = True
 
 
 def process_and_save_latents(
-    config: MaisiTrainingConfig,
+    config: TrainingConfig,
 ) -> None:
     """
     Load the final trained VAE model, encode training and validation images into
@@ -93,7 +93,7 @@ def main() -> None:
 
         python -m src.training.encode_data
     """
-    config = MaisiTrainingConfig()
+    config = TrainingConfig()
 
     process_and_save_latents(config)
 

@@ -7,7 +7,7 @@ from typing import Any
 
 
 @dataclass
-class MaisiTrainingConfig:
+class TrainingConfig:
     """
     Store configuration and architectural parameters for the MAISI CT training pipeline.
 

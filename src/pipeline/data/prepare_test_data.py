@@ -13,13 +13,13 @@ from monai.transforms import (  # type: ignore[attr-defined]
 from tqdm import tqdm
 
 from src.data_utils import create_data_split_dict
-from src.pipeline.config import MaisiTestingConfig
+from src.pipeline.config import TestingConfig
 from src.pipeline.data.ct_transforms import ct_pad_and_crop
 from src.pipeline.helpers.helpers_general import clear_directory_contents, extract_all_ct_paths
 from src.tensor_io import save_pt
 
 
-def get_ct_preprocessing_transform(config: MaisiTestingConfig) -> Compose:
+def get_ct_preprocessing_transform(config: TestingConfig) -> Compose:
     """
     Create preprocessing transform for MAISI planning CT inference.
 
@@ -58,7 +58,7 @@ def get_ct_preprocessing_transform(config: MaisiTestingConfig) -> Compose:
 
 
 def process_and_save_cts(
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     data_path_list: list[str] | list[dict[str, Any]],
     output_dir: Path | None = None,
 ) -> None:
@@ -128,7 +128,7 @@ def process_and_save_cts(
 
 
 def prepare_test_data(
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     seed: int = 42,
     train_fraction: float = 0.8,
     folds: int = 5,

@@ -9,11 +9,11 @@ from sklearn.decomposition import IncrementalPCA  # type: ignore[import-untyped]
 from tqdm import tqdm
 
 from src.pca_registration import warp_field_with_dvf
-from src.training.helpers.config import MaisiTrainingConfig
+from src.training.helpers.config import TrainingConfig
 
 
 def fit_pca_on_atlas_dvfs(
-    config: MaisiTrainingConfig,
+    config: TrainingConfig,
     n_components: int,
     batch_size: int,
 ) -> dict[str, Any]:
@@ -181,7 +181,7 @@ def save_pca_model_directory(
 
 
 def process_and_save_pca(
-    config: MaisiTrainingConfig,
+    config: TrainingConfig,
     n_components: int = 5,
     batch_size: int = 10,
 ) -> None:
@@ -220,7 +220,7 @@ def main() -> None:
         python -m src.training.train_pca
     """
 
-    config = MaisiTrainingConfig()
+    config = TrainingConfig()
     process_and_save_pca(
         config=config,
     )

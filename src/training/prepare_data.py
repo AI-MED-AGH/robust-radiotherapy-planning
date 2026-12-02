@@ -7,11 +7,11 @@ from monai.transforms import Compose  # type: ignore[attr-defined]
 from tqdm import tqdm
 
 from src.tensor_io import save_pt
-from src.training.helpers.config import MaisiTrainingConfig
+from src.training.helpers.config import TrainingConfig
 from src.training.helpers.data_loading import get_ct_preprocessing_transform
 
 
-def process_ct(path: Path, transform: Compose, config: MaisiTrainingConfig, validation: bool) -> None:
+def process_ct(path: Path, transform: Compose, config: TrainingConfig, validation: bool) -> None:
     """
     Process a CT scan and save it to a directory specified in the training config.
 
@@ -69,7 +69,7 @@ def process_ct(path: Path, transform: Compose, config: MaisiTrainingConfig, vali
 
 
 def process_and_save_cts(
-    config: MaisiTrainingConfig,
+    config: TrainingConfig,
 ) -> None:
     """
     Load the dataset dictionary, initialize preprocessing transforms,
@@ -130,7 +130,7 @@ def main() -> None:
 
         python -m src.training.prepare_data
     """
-    config = MaisiTrainingConfig()
+    config = TrainingConfig()
 
     process_and_save_cts(config)
 

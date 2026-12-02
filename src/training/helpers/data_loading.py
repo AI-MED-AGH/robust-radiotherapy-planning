@@ -17,10 +17,10 @@ from monai.transforms import (  # type: ignore[attr-defined]
 from torch.utils.data.distributed import DistributedSampler
 
 from src.data_utils import LoadProcessedTensord
-from src.training.helpers.config import MaisiTrainingConfig
+from src.training.helpers.config import TrainingConfig
 
 
-def get_ct_preprocessing_transform(config: MaisiTrainingConfig) -> Compose:
+def get_ct_preprocessing_transform(config: TrainingConfig) -> Compose:
     """
     Generate the MONAI transformation pipeline used for processing raw NIfTI scans.
 
@@ -66,7 +66,7 @@ def get_ct_preprocessing_transform(config: MaisiTrainingConfig) -> Compose:
     )
 
 
-def _get_ct_transform_train(config: MaisiTrainingConfig) -> Compose:
+def _get_ct_transform_train(config: TrainingConfig) -> Compose:
     """
     Generate the runtime training transformation pipeline for preprocessed tensors.
 
@@ -95,7 +95,7 @@ def _get_ct_transform_train(config: MaisiTrainingConfig) -> Compose:
     )
 
 
-def _get_ct_transform_val(config: MaisiTrainingConfig) -> Compose:
+def _get_ct_transform_val(config: TrainingConfig) -> Compose:
     """
     Generate the runtime validation/inference pipeline for preprocessed tensors.
 
@@ -119,7 +119,7 @@ def _get_ct_transform_val(config: MaisiTrainingConfig) -> Compose:
 
 
 def get_ct_dataloaders(
-    config: MaisiTrainingConfig, is_distributed: bool, rank: int, world_size: int, inference: bool = False
+    config: TrainingConfig, is_distributed: bool, rank: int, world_size: int, inference: bool = False
 ) -> tuple[ThreadDataLoader, ThreadDataLoader]:
     """
     Build and return thread-backed data loaders for training and validation datasets.
