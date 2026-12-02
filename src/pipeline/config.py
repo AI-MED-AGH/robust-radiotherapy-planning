@@ -620,7 +620,8 @@ class TestingConfig:
                     raise FileNotFoundError(f"PCA components directory does not exist: {comp_dir}")
 
     def validate_intermediate_inputs(self, stage: PipelineStage) -> None:
-        """Check existing inputs for a standalone stage before clearing outputs.
+        """
+        Check existing inputs for a standalone stage before clearing outputs.
 
         Preparation and ``all`` produce their intermediate inputs during the
         run. For ``generate``, MAISI/diffusion checks ``latent_ct_dir`` while
@@ -634,9 +635,11 @@ class TestingConfig:
         ------
         FileNotFoundError
             If a required intermediate directory does not exist.
+        
         ValueError
             If no required intermediate tensor files are present.
         """
+
         generate_requirement = (
             (self.atlas_dvf_dir, "*.pt", "encode")
             if self.model_type == "pca"
@@ -647,6 +650,7 @@ class TestingConfig:
             "generate": generate_requirement,
             "evaluate": (self.generated_ct_dir, "**/*.pt", "generate"),
         }
+
         if stage in requirements:
             directory, pattern, prerequisite = requirements[stage]
             if not directory.is_dir():
@@ -657,6 +661,7 @@ class TestingConfig:
                 raise ValueError(
                     f"No required intermediate CT tensors found in: {directory}. Run '{prerequisite}' first"
                 )
+        
         if stage == "generate" and self.model_type == "pca":
             if not self.processed_ct_dir.is_dir():
                 raise FileNotFoundError(
@@ -667,8 +672,10 @@ class TestingConfig:
                     f"No prepared planning CTs (*fraction_1_*.pt) found in: {self.processed_ct_dir}; "
                     "run 'prepare' first"
                 )
+        
         if stage == "evaluate" and not self.processed_ct_dir.is_dir():
             raise FileNotFoundError(f"Reference CT directory does not exist: {self.processed_ct_dir}")
+        
         needs_planning = stage == "dose-generate" or (
             stage in {"evaluate", "dose-evaluate"} and self.generate_robust_doses
         )
