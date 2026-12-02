@@ -52,8 +52,15 @@ def generate_and_save_all_dvfs(config: TrainingConfig) -> None:
             else:
                 other_fractions.append((patient_id, fraction_id, file_path))
 
-    if not fraction_ones:
-        raise ValueError(f"No baseline 'fraction_1' CT files found in {train_dir}")
+    if not fraction_ones and not other_fractions:
+        raise ValueError(f"No matching patient CT files found in {train_dir}")
+
+    all_patients = set(fraction_ones.keys()) | {patient_id for patient_id, _, _ in other_fractions}
+    missing_planning_cts = sorted(all_patients - fraction_ones.keys(), key=int)
+    if missing_planning_cts:
+        raise FileNotFoundError(
+            f"Missing baseline 'fraction_1' planning CT for patient(s): {', '.join(missing_planning_cts)}"
+        )
 
     ct_sum: torch.Tensor | None = None
     count = 0
