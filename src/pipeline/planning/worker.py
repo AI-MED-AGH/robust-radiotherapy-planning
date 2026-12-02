@@ -44,7 +44,6 @@ def _load_anatomies(entries: dict[str, Any]) -> dict[int, tuple[Any, dict[int, A
     OSError, nibabel.filebasedimages.ImageFileError
         If a CT or mask cannot be opened as an image.
     """
-
     anatomies = {}
     for index, entry in entries.items():
         image = load_ct(Path(entry["ct_path"]))
@@ -123,7 +122,6 @@ def run_request(request_path: Path) -> Path:
     called; import failures occur at module import time. Errors from OpenTPS
     calibration readers and MCsquare are propagated without wrapping.
     """
-
     request = json.loads(request_path.read_text(encoding="utf-8"))
     settings = OpenTPSSettings.load(Path(request["settings_path"]))
     directory = Path(request["patient_dir"])

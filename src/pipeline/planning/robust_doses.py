@@ -75,7 +75,6 @@ def _run_opentps_worker(request_path: Path) -> dict[str, Any]:
     UnicodeDecodeError
         If the worker result cannot be decoded as UTF-8.
     """
-
     log_path = request_path.with_name("opentps.log")
     with log_path.open("w", encoding="utf-8") as stream:
         result = subprocess.run(
@@ -163,7 +162,6 @@ def _nifti(root: Path, patient: str, stem: str) -> Path:
     ValueError
         If both extensions exist.
     """
-
     matches = [path for suffix in (".nii.gz", ".nii") if (path := root / patient / f"{stem}{suffix}").is_file()]
     if not matches:
         raise FileNotFoundError(f"No NIfTI for {patient}/{stem} in {root}")
@@ -207,7 +205,6 @@ def collect_planning_inputs(config: TestingConfig, settings: OpenTPSSettings) ->
     FileNotFoundError
         If an original CT or the planning structure map is missing.
     """
-
     patients: dict[str, list[Path]] = {}
     for path in sorted(config.processed_ct_dir.rglob("*.pt")):
         patients.setdefault(extract_patient_id(path), []).append(path)
@@ -329,7 +326,6 @@ def _generated_anatomy(
     numpy.linalg.LinAlgError
         If grid validation requires solving a singular reference affine.
     """
-
     generated = load_tensor(path)
     if tuple(generated.shape) != grid.shape or not torch.isfinite(generated).all():
         raise ValueError(f"Generated CT must contain finite HU values on the planning tensor grid: {path}")
@@ -515,7 +511,6 @@ def generate_robust_doses(config: TestingConfig) -> Path:
         If image orientation or resampling fails because an affine is singular
         or its decomposition does not converge.
     """
-
     settings = OpenTPSSettings.load(config.opentps_config_path)
     clear_directory_contents(config.robust_dose_dir)
     inputs = collect_planning_inputs(config, settings)

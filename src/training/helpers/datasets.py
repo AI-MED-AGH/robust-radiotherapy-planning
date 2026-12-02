@@ -70,7 +70,6 @@ class PatientFractionPairDataset(Dataset[dict[str, torch.Tensor]]):
         int
             The number of pairs in the dataset.
         """
-
         return len(self.pairs)
 
     def __getitem__(self, idx: int) -> dict[str, torch.Tensor]:
@@ -97,7 +96,6 @@ class PatientFractionPairDataset(Dataset[dict[str, torch.Tensor]]):
         RuntimeError
             If loading either tensor file fails due to internal file corruption or disk I/O errors.
         """
-
         try:
             target_path, condition_path = self.pairs[idx]
         except IndexError as err:

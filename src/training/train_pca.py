@@ -45,7 +45,6 @@ def fit_pca_on_atlas_dvfs(
     ValueError
         If parameters violate sample count bounds or batch size limits.
     """
-
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
     train_dir = config.processed_ct_dir_train
@@ -160,7 +159,6 @@ def save_pca_model_directory(
     save_dir : Path
         Target directory where model files and components will be written.
     """
-
     save_dir.mkdir(parents=True, exist_ok=True)
     comp_dir = save_dir / "components"
     comp_dir.mkdir(exist_ok=True)
@@ -199,7 +197,6 @@ def process_and_save_pca(
     batch_size : int, default=10
         Number of volumes processed per incremental batch.
     """
-
     pca_model = fit_pca_on_atlas_dvfs(
         config=config,
         n_components=n_components,
@@ -219,7 +216,6 @@ def main() -> None:
     Run via module execution:
         python -m src.training.train_pca
     """
-
     config = TrainingConfig()
     process_and_save_pca(
         config=config,

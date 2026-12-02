@@ -47,7 +47,6 @@ def save_checkpoint(state: dict[str, Any], file: str | Path) -> None:
     RuntimeError
         If saving the checkpoint to disk fails due to I/O or permission issues.
     """
-
     try:
         save_pt(state, file)
     except Exception as err:
@@ -101,7 +100,6 @@ def load_checkpoint(
     KeyError
         If required tracking keys are missing from the parsed payload dictionary.
     """
-
     file_path = Path(file)
     if not file_path.is_file():
         raise FileNotFoundError(f"No checkpoint file found at target path: {file_path}")
@@ -141,7 +139,6 @@ def train(config: TrainingConfig) -> None:
     ValueError
         If core iteration limits or parameter values fail sanity boundaries.
     """
-
     # Init distributed
     rank, world_size, local_rank, is_distributed, device = init_distributed()
 
@@ -387,7 +384,6 @@ def main() -> None:
 
         python -m src.training.train_rflow
     """
-    
     config = TrainingConfig()
 
     train(config)

@@ -116,7 +116,6 @@ def create_data_split_dict(
         ValueError
             If parameters are invalid or no patients are found.
     """
-
     # Resolve paths relative to this file, assuming file is somewhere inside src/
     this_file = Path(__file__).resolve()
 
@@ -300,7 +299,6 @@ def extract_roi(
         If `step`, `chunk_size`, `halo_size`, or `factor`
         have invalid values.
     """
-
     if not isinstance(image, torch.Tensor):
         raise TypeError(f"`image` must be a torch.Tensor. Got {type(image)}")
 
@@ -429,7 +427,6 @@ def sliding_window_inference(
         If encoder `chunk_size` is not divisible by `factor`.
         If input height or width is smaller than `image_size`.
     """
-
     if image.ndim != 5:
         raise ValueError(f"`image` must have shape [B, C, H, W, D]. Got {image.shape}")
 

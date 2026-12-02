@@ -68,7 +68,6 @@ class EMA:
         ValueError
             If the provided model architecture keys do not match the tracked EMA weights.
         """
-
         # Always extract the underlying raw model to strip any DDP 'module.' prefixes
         current_raw_model = cast(torch.nn.Module, model.module if hasattr(model, "module") else model)
 
@@ -105,7 +104,6 @@ class EMA:
         KeyError
             If a parameter name in the active model cannot be found in the tracked EMA model.
         """
-
         if self.backup:
             raise RuntimeError(
                 "A shadow weight backup already exists. You must call restore() before calling apply_shadow() again"

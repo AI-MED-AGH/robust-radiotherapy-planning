@@ -46,7 +46,6 @@ def save_checkpoint(state: dict[str, Any], file: str | Path) -> None:
     RuntimeError
         If saving the checkpoint to disk fails due to I/O or permissions issues.
     """
-
     try:
         save_pt(state, file)
     except Exception as err:
@@ -116,7 +115,6 @@ def load_checkpoint(
     KeyError
         If any critical architectural states are missing from the loaded payload.
     """
-
     file_path = Path(file)
     if not file_path.is_file():
         raise FileNotFoundError(f"No checkpoint file found at target path: {file_path}")
@@ -182,7 +180,6 @@ def train(config: TrainingConfig) -> None:
     ValueError
         If key operational thresholds (epochs, val_interval, patience) are structurally invalid.
     """
-
     # Init distributed
     rank, world_size, local_rank, is_distributed, device = init_distributed()
 

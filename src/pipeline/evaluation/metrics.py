@@ -44,7 +44,6 @@ def evaluate_doses(
         Index of mask-file paths produced during structure evaluation this run.
         Reusing this cache avoids repeating planning-to-generated registration.
     """
-
     if not config.use_dose_metrics:
         logger.info("Skipping dose metrics: disabled by configuration")
         return
@@ -145,7 +144,6 @@ def collect_original_cts(original_ct_dir: Path, *, allow_empty: bool = False) ->
     ValueError
         If no `.pt` files are found and `allow_empty` is `False`.
     """
-
     if not original_ct_dir.exists():
         raise FileNotFoundError(f"Original CT directory does not exist: {original_ct_dir}")
 
@@ -217,7 +215,6 @@ def collect_generated_cts(generated_ct_dir: Path) -> dict[str, list[Path]]:
     ValueError
         If no generated CT `.pt` files are found in `generated_ct_dir`.
     """
-
     if not generated_ct_dir.exists():
         raise FileNotFoundError(f"Generated CT directory does not exist: {generated_ct_dir}")
 
@@ -290,7 +287,6 @@ def evaluate_generated_cts(
     and missing input directories remain errors. Exceptions from called
     collection and metric functions propagate to the caller.
     """
-
     config.validate_intermediate_inputs("evaluate")
 
     clear_directory_contents(config.metrics_dir)

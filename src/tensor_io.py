@@ -25,7 +25,6 @@ def _snapshot(
         model state dictionary metadata. Lists and tuples are rebuilt, and
         other leaves are returned by reference.
     """
-
     if isinstance(value, torch.Tensor):
         return value.detach().cpu().clone()
 
@@ -64,7 +63,6 @@ def save_pt(value: Any, destination: str | Path) -> None:
         Output file path (conventionally ending in `.pt`).
         For a path, the parent directory must already exist and and the existing file is overwritten.
     """
-
     snapshot = _snapshot(value)
 
     torch.save(snapshot, destination)

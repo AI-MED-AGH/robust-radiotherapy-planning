@@ -34,7 +34,6 @@ def intensity_loss(recon_x: torch.Tensor, x: torch.Tensor) -> torch.Tensor:
     ValueError
         If the spatial shapes of `recon_x` and `x` do not match.
     """
-
     if recon_x.shape != x.shape:
         raise ValueError(f"Shape mismatch for intensity loss: recon_x {recon_x.shape} vs x {x.shape}")
 
@@ -67,7 +66,6 @@ def kl_loss(z_mu: torch.Tensor, z_sigma: torch.Tensor, norm_factor: int) -> torc
     ValueError
         If `z_mu` and `z_sigma` spatial shapes do not match, or if `norm_factor` is non-positive.
     """
-
     if z_mu.shape != z_sigma.shape:
         raise ValueError(f"Shape mismatch for KL loss: z_mu {z_mu.shape} vs z_sigma {z_sigma.shape}")
 
@@ -104,7 +102,6 @@ def perceptual_loss(recon_x: torch.Tensor, x: torch.Tensor, device: torch.device
     RuntimeError
         If moving the underlying perceptual evaluation network to the target device fails.
     """
-
     if recon_x.shape != x.shape:
         raise ValueError(f"Shape mismatch for perceptual loss: recon_x {recon_x.shape} vs x {x.shape}")
 
@@ -145,7 +142,6 @@ def adv_loss(
     ValueError
         If `for_discriminator` is True but no `logits_real` tensor is supplied.
     """
-
     if for_discriminator:
         if logits_real is None:
             raise ValueError("The 'logits_real' tensor must be supplied when 'for_discriminator' is True")
@@ -177,7 +173,6 @@ def unet_loss(pred: torch.Tensor, real: torch.Tensor) -> torch.Tensor:
     ValueError
         If the spatial shapes of `pred` and `real` do not match.
     """
-
     if pred.shape != real.shape:
         raise ValueError(f"Shape mismatch for U-Net MSE loss: pred {pred.shape} vs real {real.shape}")
 

@@ -68,7 +68,6 @@ def evaluate_robust_doses(config: TestingConfig) -> None:
         If image orientation or structure resampling fails because an affine
         is singular or its decomposition does not converge.
     """
-
     manifest_path = config.robust_dose_dir / "manifest.json"
     with manifest_path.open(encoding="utf-8") as stream:
         manifest = json.load(stream)

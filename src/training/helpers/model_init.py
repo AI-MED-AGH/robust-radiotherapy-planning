@@ -75,7 +75,6 @@ def unet_init(config: TrainingConfig) -> DiffusionModelUNetMaisi:
         If required keys ('unet_state_dict' or 'conv_in.conv.weight') are missing from
         the checkpoint or the target model state dictionaries.
     """
-
     model = DiffusionModelUNetMaisi(**cast(dict[str, Any], config.rflow_config))
 
     # Load the foundation model weights securely

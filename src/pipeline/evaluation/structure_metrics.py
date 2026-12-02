@@ -56,7 +56,6 @@ def dice_coefficient(pred: torch.Tensor | np.ndarray, ref: torch.Tensor | np.nda
         If either mask is not 3-dimensional.
         If the masks have different shapes.
     """
-
     pred_t, ref_t = as_binary_mask_pair(pred, ref)
     pred_sum = float(pred_t.sum().item())
     ref_sum = float(ref_t.sum().item())
@@ -98,7 +97,6 @@ def hausdorff_distance(
         If either mask is not 3-dimensional.
         If the masks have different shapes.
     """
-
     pred_t, ref_t = as_binary_mask_pair(pred, ref)
 
     # MONAI expects the first dimension to be batch and second to be class
@@ -165,7 +163,6 @@ def calculate_structure_similarity_metrics(
         If structure metrics are configured to run tensor operations on CUDA
         but CUDA is not available.
     """
-
     if warped_mask_cache is None:
         warped_mask_cache = {}
 
@@ -265,7 +262,6 @@ def calculate_structure_similarity_metrics(
         current_ctx : PatientContext
             Loaded patient CPU context containing planning masks and reference maps.
         """
-
         if result.warning is not None:
             warnings.append(result.warning)
             return

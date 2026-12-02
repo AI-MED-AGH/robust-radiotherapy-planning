@@ -59,7 +59,6 @@ def save_warped_structure_masks(
     OSError
         If the directory or mask file cannot be written.
     """
-
     if any(label not in masks for label in config.structure_labels):
         raise ValueError(f"Cannot cache incomplete warped masks for {generated_ct_path}")
     cache_path = config.warped_structure_cache_dir / generated_ct_path.relative_to(config.generated_ct_dir)
@@ -102,7 +101,6 @@ def load_warped_structure_masks(
     ValueError
         If an indexed file does not contain all configured mask tensors.
     """
-
     cache_path = cache.get(generated_ct_path)
     if cache_path is None:
         return None
@@ -238,7 +236,6 @@ class PatientContextManager:
         PatientContext
             Loaded CPU context containing planning CTs, masks, and reference maps.
         """
-
         if patient_id not in self._cache:
             spec = self.specs[patient_id]
             planning_ct_path = spec["planning_ct_path"]
@@ -278,7 +275,6 @@ class PatientContextManager:
         active_patient_ids : set[str]
             Set of patient identifiers to keep in memory. All others are purged.
         """
-
         keys_to_remove = [pid for pid in self._cache if pid not in active_patient_ids]
         for pid in keys_to_remove:
             del self._cache[pid]
@@ -304,7 +300,6 @@ def get_structure_label_transform(config: TestingConfig) -> Compose:
         MONAI dictionary transform that loads a label-map NIfTI file and
         returns an integer tensor on the pipeline target grid.
     """
-
     return Compose(
         [
             LoadImaged(keys="label"),
@@ -345,7 +340,6 @@ def load_structure_label_map(path: Path, transform: Compose) -> torch.Tensor:
         Integer 3D label map on CPU with shape matching
         `config.target_image_size`.
     """
-
     transformed = transform({"label": str(path)})
     label_meta: MetaTensor = transformed["label"]
     label = label_meta.as_tensor().detach()[0]
@@ -373,7 +367,6 @@ def label_to_binary_mask(label_map: torch.Tensor, label: int) -> torch.Tensor:
     mask : torch.Tensor
         Boolean 3D mask for the requested structure.
     """
-
     if label <= 0:
         return label_map != 0
 
@@ -414,7 +407,6 @@ def as_binary_mask_pair(
         If either mask is not 3-dimensional.
         If the masks have different shapes.
     """
-
     device = resolve_metric_device(pred, ref)
     pred_t = as_metric_tensor(pred, device=device) > 0
     ref_t = as_metric_tensor(ref, device=device) > 0
@@ -454,7 +446,6 @@ def structure_path_for_ct(ct_path: Path, config: TestingConfig) -> Path:
     structure_path : Path
         Expected path to the corresponding structure label-map NIfTI file.
     """
-
     patient_id = extract_patient_id(ct_path)
     structure_name = ct_path.name.replace(".pt", ".nii.gz")
     return config.structures_root / patient_id / structure_name
@@ -487,7 +478,6 @@ def _tensor_to_sitk_image(tensor: torch.Tensor, config: TestingConfig, pixel_id:
     image : sitk.Image
         SimpleITK image with spacing and identity physical metadata assigned.
     """
-
     arr = tensor.detach().cpu().numpy()
     arr = np.transpose(arr, (2, 1, 0))
     image = sitk.GetImageFromArray(arr.astype(np.float32 if pixel_id == sitk.sitkFloat32 else np.uint8))
@@ -516,7 +506,6 @@ def _sitk_image_to_tensor(image: sitk.Image) -> torch.Tensor:
         Tensor with axes in image x/y/z order, or shape `[H, W, D]` for an
         image created by `_tensor_to_sitk_image`.
     """
-
     arr = sitk.GetArrayFromImage(image)
     arr = np.transpose(arr, (2, 1, 0))
     return torch.as_tensor(arr)
@@ -547,7 +536,6 @@ def _smooth_and_resample(image: sitk.Image, shrink_factor: float, smoothing_sigm
     image : sitk.Image
         Smoothed and resampled SimpleITK image.
     """
-
     smoothed_image = sitk.SmoothingRecursiveGaussian(image, smoothing_sigma)  # type: ignore[no-untyped-call]
 
     original_spacing = image.GetSpacing()  # type: ignore[no-untyped-call]
@@ -614,7 +602,6 @@ def _multiscale_demons(
         SimpleITK displacement-field transform mapping fixed-image points to
         moving-image points for resampling into fixed-image space.
     """
-
     pyramid_levels = list(zip(shrink_factors, smoothing_sigmas, strict=True))
     if len(pyramid_levels) > 0:
         first_shrink_factor, first_smoothing_sigma = pyramid_levels[0]
@@ -699,7 +686,6 @@ def register_planning_ct_to_generated_ct(
         SimpleITK displacement-field transform mapping generated/fixed-grid
         points into planning/moving CT space for resampling.
     """
-
     # SimpleITK registration runs on CPU.
     # These conversions detach tensors from any accelerator residency.
     fixed = _tensor_to_sitk_image(generated_ct, config, sitk.sitkFloat32)
@@ -763,7 +749,6 @@ def warp_planning_mask_to_generated_ct(
         Boolean 3D mask with the same shape as `generated_ct`, whose grid
         defines the output geometry through `SetReferenceImage`.
     """
-
     # The generated CT is used only as the reference grid: size, spacing,
     # origin, and direction define where the warped planning mask is sampled
     fixed = _tensor_to_sitk_image(generated_ct, config, sitk.sitkFloat32)
@@ -814,7 +799,6 @@ def calculate_structure_registration_result(
         Registration result containing the generated CT and transform when
         registration succeeds, or a warning when the generated CT is skipped.
     """
-
     cpu_device = torch.device("cpu")
     gen_ct = load_hu_tensor(gen_path, config=config, device=cpu_device)
 

@@ -46,7 +46,6 @@ def _column_runs(source: mmap.mmap, n_voxels: int, n_spots: int) -> Iterator[np.
         If a spot or run is truncated, the runs overlap or fall outside the
         grid, the run counts are invalid, or the file has trailing bytes.
     """
-
     offset = 0
     size = len(source)
 
@@ -130,7 +129,6 @@ def read_objective_matrix(
     Multiple scenario matrices can be used together while the OS reclaims pages
     from their temporary files as needed. The mappings own the backing storage.
     """
-
     scales = np.asarray(scaling, dtype=np.float32)
     n_spots = len(scales)
     scratch_dir = scratch_dir if scratch_dir is not None else path.parent

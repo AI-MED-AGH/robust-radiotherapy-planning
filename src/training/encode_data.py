@@ -34,7 +34,6 @@ def process_and_save_latents(
     RuntimeError
         If model checkpoint parsing or saving the processed latent representations fails.
     """
-
     # Resolve device
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 

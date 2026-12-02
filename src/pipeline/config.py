@@ -403,7 +403,6 @@ class TestingConfig:
         ValueError
             If inference settings are invalid or a path override key is unknown.
         """
-
         self._set_default_paths(path_overrides)
         self._set_default_vae_config()
         self._set_default_rflow_config()
@@ -454,7 +453,6 @@ class TestingConfig:
         recalculates all derived paths, replacing their previous values. Changing
         a root or split afterward does not automatically recalculate derived paths.
         """
-
         default_paths = {
             "ct_root": self.data_root / "CT",
             "structures_root": self.data_root / "STRUCTURES",
@@ -513,7 +511,6 @@ class TestingConfig:
         Existing directories and their contents are preserved. If creation
         fails, directories already created by this call remain on disk.
         """
-
         self.output_root.mkdir(parents=True, exist_ok=True)
         self.processed_ct_dir.mkdir(parents=True, exist_ok=True)
         self.latent_ct_dir.mkdir(parents=True, exist_ok=True)
@@ -555,7 +552,6 @@ class TestingConfig:
         required. Intermediate files are checked separately before outputs are
         created.
         """
-
         if self.stage not in PIPELINE_STAGES:
             raise ValueError(f"Unsupported pipeline stage: {self.stage}")
 
@@ -639,7 +635,6 @@ class TestingConfig:
         ValueError
             If no required intermediate tensor files are present.
         """
-
         generate_requirement = (
             (self.atlas_dvf_dir, "*.pt", "encode")
             if self.model_type == "pca"
@@ -696,7 +691,6 @@ class TestingConfig:
         ValueError
             If inference settings are invalid.
         """
-
         if self.model_type not in MODEL_TYPE:
             raise ValueError(f"`model_type` must be one of: {MODEL_TYPE}. Got {self.model_type}")
 
@@ -831,7 +825,6 @@ class TestingConfig:
         """
         Set default MAISI VAE configuration if no custom config was provided.
         """
-
         if self.vae_config is None:
             self.vae_config = {
                 "spatial_dims": 3,
@@ -858,7 +851,6 @@ class TestingConfig:
         Set default MAISI rectified flow U-Net configuration if no custom config
         was provided.
         """
-
         if self.rflow_config is None:
             self.rflow_config = {
                 "spatial_dims": 3,
@@ -881,7 +873,6 @@ class TestingConfig:
         """
         Set default scheduler configuration if no custom config was provided.
         """
-
         if self.scheduler_config is None:
             self.scheduler_config = {
                 "num_train_timesteps": 1000,

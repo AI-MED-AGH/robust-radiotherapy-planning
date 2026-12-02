@@ -73,7 +73,6 @@ def dose_volume_histogram(
         If `config.dose_dvh_bin_width` is not positive or the dose and mask
         shapes differ.
     """
-
     bin_width = config.dose_dvh_bin_width
     if bin_width <= 0:
         raise ValueError("`config.dose_dvh_bin_width` must be greater than 0")
@@ -130,7 +129,6 @@ def dose_at_volume(
         If `volume_percent` is outside `[0, 100]` or the dose and mask
         shapes differ.
     """
-
     if volume_percent < 0 or volume_percent > 100:
         raise ValueError(f"`volume_percent` must be in [0, 100]. Got {volume_percent}")
 
@@ -181,7 +179,6 @@ def volume_at_dose(
     ValueError
         If the dose and mask shapes differ.
     """
-
     structure_dose = masked_dose_values(dose, mask)
     if structure_dose.numel() == 0:
         return float("nan")
@@ -211,7 +208,6 @@ def mean_dose(dose: torch.Tensor | np.ndarray, mask: torch.Tensor | np.ndarray) 
     ValueError
         If the dose and mask shapes differ.
     """
-
     structure_dose = masked_dose_values(dose, mask)
     if structure_dose.numel() == 0:
         return float("nan")
@@ -241,7 +237,6 @@ def maximum_dose(dose: torch.Tensor | np.ndarray, mask: torch.Tensor | np.ndarra
     ValueError
         If the dose and mask shapes differ.
     """
-
     structure_dose = masked_dose_values(dose, mask)
     if structure_dose.numel() == 0:
         return float("nan")
@@ -280,7 +275,6 @@ def _clinical_metric_values(
         If the dose and mask shapes differ or a configured Dx volume
         percentage is outside `[0, 100]`.
     """
-
     metrics = {
         "mean_dose": mean_dose(dose, mask),
         "maximum_dose": maximum_dose(dose, mask),
@@ -332,7 +326,6 @@ def _append_single_dose_rows(
     ValueError
         If a configured Dx volume percentage is outside `[0, 100]`.
     """
-
     # Keep only the current dose on the metric device; masks move one at a time.
     dose = dose.to(config.device)
     for label, mask in masks.items():
@@ -392,7 +385,6 @@ def _evaluate_dose_on_real_structures(
         If a selected dose is empty, non-finite, not three-dimensional, has an
         unsupported extension, or a configured Dx percentage is invalid.
     """
-
     dose_transform = get_dose_transform(config)
     structure_transform = get_structure_label_transform(config)
     real_ct_paths = sorted(config.processed_ct_dir.rglob("*.pt"))
@@ -476,7 +468,6 @@ def _evaluate_dose_on_generated_structures(
         If a selected dose is empty, non-finite, not three-dimensional, has an
         unsupported extension, or a configured Dx percentage is invalid.
     """
-
     dose_transform = get_dose_transform(config)
     structure_transform = get_structure_label_transform(config)
     generated_lookup = generated_ct_lookup(config)
@@ -601,7 +592,6 @@ def evaluate_original_anatomy_comparison(config: TestingConfig) -> None:
         dose is invalid, or a configured Dx percentage is outside
         `[0, 100]`.
     """
-
     candidates = collect_single_dose_per_patient(config.predicted_dose_dir, planning_only=False)
     clinical_doses = collect_single_dose_per_patient(config.dose_root, planning_only=True)
     dose_transform = get_dose_transform(config)
@@ -676,7 +666,6 @@ def evaluate_scenario_robustness(
         configured Dx percentage is outside `[0, 100]`; also if generated
         scenario rows omit columns required for the summary.
     """
-
     cache = warped_mask_cache if warped_mask_cache is not None else {}
     references = collect_single_dose_per_patient(config.dose_root, planning_only=True)
     predicted = (
@@ -728,7 +717,6 @@ def evaluate_base_dose_smoke_test(
         If more than one original-anatomy row exists for the same patient,
         structure label, and metric.
     """
-
     cache = warped_mask_cache if warped_mask_cache is not None else {}
     references = collect_single_dose_per_patient(config.dose_root, planning_only=True)
     # Keep the clinical planning dose fixed while evaluating original, observed
@@ -787,7 +775,6 @@ def calculate_dose_evaluation_metrics(
     RuntimeError
         If dose metrics are configured to use CUDA but CUDA is unavailable.
     """
-
     dose_transform = get_dose_transform(config)
     structure_transform = get_structure_label_transform(config)
     generated_lookup = generated_ct_lookup(config)
@@ -827,7 +814,6 @@ def calculate_dose_evaluation_metrics(
         current_patient_id : str
             Patient identifier written to output rows and warnings.
         """
-
         if result.warning is not None:
             warnings.append(result.warning)
             return
@@ -1084,7 +1070,6 @@ def evaluate_predicted_doses(
     RuntimeError
         If dose metrics are configured to use CUDA but CUDA is unavailable.
     """
-
     predicted = collect_single_dose_per_patient(config.predicted_dose_dir, planning_only=False)
     references = collect_single_dose_per_patient(config.dose_root, planning_only=True)
 

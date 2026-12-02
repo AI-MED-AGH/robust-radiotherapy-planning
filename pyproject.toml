@@ -60,6 +60,8 @@ extend-include = ["*.ipynb"]
 [tool.ruff.lint]
 # E: Error, F: Pyflakes, I: Isort, UP: Pyupgrade, B: Bugbear
 select = ["E", "F", "I", "UP", "B"]
+# Put multiline summaries below the opening quotes and function bodies directly after docstrings.
+extend-select = ["D202", "D213"]
 fixable = ["ALL"]
 
 # Jupyter Notebook specific settings

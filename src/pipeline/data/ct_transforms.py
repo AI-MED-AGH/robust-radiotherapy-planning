@@ -21,7 +21,6 @@ def ct_pad_and_crop(shape: tuple[int, int, int]) -> tuple[SpatialPadd, CenterSpa
         The first pads undersized axes with zeros on either side. The second
         center-crops oversized axes to the target dimensions.
     """
-
     return (
         SpatialPadd(keys="image", spatial_size=shape, mode="constant", constant_values=0),
         CenterSpatialCropd(keys="image", roi_size=shape),

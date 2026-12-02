@@ -312,7 +312,6 @@ class TrainingConfig:
         ValueError
             If settings are invalid.
         """
-
         self._set_default_vae_config()
         self._set_default_discriminator_config()
         self._set_default_rflow_config()
@@ -330,7 +329,6 @@ class TrainingConfig:
         ValueError
             If inference settings are invalid.
         """
-
         # Spatial settings
         if self.latent_scale <= 0:
             raise ValueError(f"The operational 'latent_scale' must be strictly positive, got: {self.latent_scale}")
@@ -419,7 +417,6 @@ class TrainingConfig:
         """
         Create all output directories required by training.
         """
-
         self.processed_ct_dir_train.mkdir(parents=True, exist_ok=True)
         self.processed_ct_dir_val.mkdir(parents=True, exist_ok=True)
         self.latent_ct_dir_train.mkdir(parents=True, exist_ok=True)
@@ -433,7 +430,6 @@ class TrainingConfig:
         """
         Set default MAISI VAE configuration if no custom config was provided.
         """
-
         if self.vae_config is None:
             self.vae_config = {
                 "spatial_dims": 3,
@@ -460,7 +456,6 @@ class TrainingConfig:
         Set default MAISI discriminator configuration if no custom config
         was provided.
         """
-
         if self.discriminator_config is None:
             self.discriminator_config = {
                 "spatial_dims": 3,
@@ -476,7 +471,6 @@ class TrainingConfig:
         Set default MAISI rectified flow U-Net configuration if no custom config
         was provided.
         """
-
         if self.rflow_config is None:
             self.rflow_config = {
                 "spatial_dims": 3,
@@ -499,7 +493,6 @@ class TrainingConfig:
         """
         Set default scheduler configuration if no custom config was provided.
         """
-
         if self.scheduler_config is None:
             self.scheduler_config = {
                 "num_train_timesteps": 1000,

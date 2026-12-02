@@ -41,7 +41,6 @@ def process_ct(path: Path, transform: Compose, config: TrainingConfig, validatio
         If the 'image' key is missing from the output dictionary after applying the
         transform pipeline.
     """
-
     if not path.exists():
         raise FileNotFoundError(f"The provided path does not exist: {path}")
 
@@ -92,7 +91,6 @@ def process_and_save_cts(
         If the loaded dictionary does not contain the expected structure
         (['0']['train'] and ['0']['val']).
     """
-
     if not config.data_dict_path.exists():
         raise FileNotFoundError(f"The data dictionary file was not found at: {config.data_dict_path}")
 

@@ -34,7 +34,6 @@ def get_ct_preprocessing_transform(config: TrainingConfig) -> Compose:
     Compose
         A MONAI Compose object containing the preprocessing sequence.
     """
-
     return Compose(
         [
             LoadImaged(keys=["image"]),
@@ -80,7 +79,6 @@ def _get_ct_transform_train(config: TrainingConfig) -> Compose:
     Compose
         Transformation pipeline including random spatial cropping.
     """
-
     return Compose(
         [
             LoadProcessedTensord(keys=["image"]),
@@ -109,7 +107,6 @@ def _get_ct_transform_val(config: TrainingConfig) -> Compose:
     Compose
         Transformation pipeline optimized for validation evaluations.
     """
-
     return Compose(
         [
             LoadProcessedTensord(keys=["image"]),
@@ -151,7 +148,6 @@ def get_ct_dataloaders(
     ValueError
         If no preprocessed files are found, or if distributed parameters are invalid.
     """
-
     if is_distributed:
         if world_size <= 0:
             raise ValueError(f"world_size must be greater than 0 in distributed mode, got: {world_size}")

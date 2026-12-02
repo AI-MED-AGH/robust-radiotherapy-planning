@@ -62,7 +62,6 @@ class _BundledMCsquareConfig(MCsquareConfig):  # type: ignore[misc]
         template : str
             Release template with uppercase placeholders for MCsquare settings.
         """
-
         self.config = config
         self._template = template
 
@@ -83,7 +82,6 @@ class _BundledMCsquareConfig(MCsquareConfig):  # type: ignore[misc]
         KeyError
             If the configuration has no value for a template placeholder.
         """
-
         values = {
             key.upper(): " ".join(map(str, value)) if np.ndim(value) > 0 else str(value)
             for key, value in self.config.items()
@@ -118,7 +116,6 @@ class _OpenTPS301Calculator(MCsquareDoseCalculator):  # type: ignore[misc]
             If a working directory cannot be created or the fallback template
             is needed and cannot be read.
         """
-
         super().__init__()
         self._mcsquare_threads = mcsquare_threads
         self.simulationDirectory = str(simulation_dir)
@@ -145,7 +142,6 @@ class _OpenTPS301Calculator(MCsquareDoseCalculator):  # type: ignore[misc]
             Configuration with the worker's thread count and a template
             suitable for writing MCsquare input files.
         """
-
         config = super()._generalMCsquareConfig
         config["Num_Threads"] = self._mcsquare_threads
         if self._bundled_template is None:
@@ -170,7 +166,6 @@ class _OpenTPS301Calculator(MCsquareDoseCalculator):  # type: ignore[misc]
             If simulation files cannot be prepared or the executable permissions
             cannot be read or updated.
         """
-
         super()._writeFilesToSimuDir()
         if platform.system() != "Linux":
             return
@@ -228,7 +223,6 @@ class _OpenTPS301Calculator(MCsquareDoseCalculator):  # type: ignore[misc]
             If plan preparation changes the spot count, the sparse dose header
             disagrees with the plan or scoring grid, or the binary is invalid.
         """
-
         n_voxels = int(np.prod(ct.gridSize))
         n_spots = plan.numberOfSpots
 
@@ -360,7 +354,6 @@ class OpenTPSBackend:
         RuntimeError
             If the installed OpenTPS Core version differs from 3.0.1.
         """
-
         installed_version = version("opentps-core")
         if installed_version != "3.0.1":
             raise RuntimeError(f"OpenTPS dose generation requires opentps-core==3.0.1. Found {installed_version}.")
@@ -403,7 +396,6 @@ class OpenTPSBackend:
         ValueError
             If the resulting plan contains no proton spots.
         """
-
         design = ProtonPlanDesign()
         design.ct = ct
         design.calibration = self.calibration
@@ -436,7 +428,6 @@ class OpenTPSBackend:
         None
             Updates the shared calculator in place; no dose is calculated.
         """
-
         self.calculator.scoringOrigin = ct.origin
         self.calculator.scoringVoxelSpacing = ct.spacing
         self.calculator.scoringGridSize = ct.gridSize
@@ -483,7 +474,6 @@ class OpenTPSBackend:
             the scoring dimensions, voxel spacing, or spot count, or a required
             converted structure mask is empty.
         """
-
         ct = opentps_image(image, self.CTImage, name=name)
         self.set_grid(ct)
         self.calculator.nbPrimaries = self.settings.beamlet_primaries
@@ -545,7 +535,6 @@ class OpenTPSBackend:
         ValueError
             If a required structure mask is empty after conversion.
         """
-
         objectives = WeightedSum()
         # The optimizer uses the first objective's target mask to scale initial MUs
         limits = {self.settings.target_label: self.settings.prescription_gy, **self.settings.oar_limits_gy}
@@ -608,7 +597,6 @@ class OpenTPSBackend:
         Solver success does not guarantee that every clinical dose limit is met;
         OAR limits and target prescription are represented by soft penalties.
         """
-
         # Every scenario receives the same MU vector; the largest scenario penalty drives optimization
         objective = RobustWorstCase(nScenarios=len(scenarios))
         objective.robustFunctions = scenarios
@@ -646,7 +634,6 @@ class OpenTPSBackend:
                 Float64 gradient of the currently selected worst scenario with respect
                 to spot MUs, as supplied by OpenTPS.
             """
-
             # Recalculate scenario penalties and select the worst anatomy for these candidate MU
             value = float(objective.eval(weights))
             # Evaluate first: grad() uses the worst scenario and dose state selected by eval()
@@ -720,7 +707,6 @@ class OpenTPSBackend:
         OSError
             If the output file cannot be written.
         """
-
         ct = opentps_image(image, self.CTImage, name=path.stem)
         self.set_grid(ct)
         self.calculator.nbPrimaries = self.settings.dose_primaries

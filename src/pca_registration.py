@@ -28,7 +28,6 @@ def _create_normalized_grid(
         Normalized identity coordinate sampling grid of shape (1, W, H, D, 3)
         with vector components ordered as [x, y, z] in the range [-1.0, 1.0].
     """
-
     W, H, D = shape
     grid_w = torch.linspace(-1, 1, W, device=device)
     grid_h = torch.linspace(-1, 1, H, device=device)
@@ -67,7 +66,6 @@ def warp_field_with_dvf(
     torch.Tensor
         Warped field of shape `(C, W, H, D)`.
     """
-
     device = field.device
     _, W, H, D = field.shape
 
@@ -118,7 +116,6 @@ def invert_dvf(
     torch.Tensor
         Inverted DVF of shape `(3, W, H, D)` in millimeters on `dvf.device`.
     """
-
     dvf_np = dvf.detach().cpu().numpy().astype(np.float64).transpose(3, 2, 1, 0)
     dvf_img = sitk.GetImageFromArray(dvf_np, isVector=True)
     dvf_img.SetSpacing(spacing)  # type: ignore[no-untyped-call]
@@ -174,7 +171,6 @@ def compute_bspline_dvf(
     ValueError
         If input tensors are not 3D or if shapes of fixed and moving tensors mismatch.
     """
-
     if fixed_tensor.ndim != 3 or moving_tensor.ndim != 3:
         raise ValueError(
             f"Expected 3D volumetric tensors, got shapes {tuple(fixed_tensor.shape)} and {tuple(moving_tensor.shape)}"

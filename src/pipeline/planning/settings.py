@@ -146,7 +146,6 @@ class OpenTPSSettings:
             If required settings are missing, an OAR label cannot be converted
             to an integer, or settings fail `validate` checks.
         """
-
         with path.open(encoding="utf-8") as stream:
             values = json.load(stream)
         if not isinstance(values, dict):
@@ -175,7 +174,6 @@ class OpenTPSSettings:
         TypeError, AttributeError
             If a setting has an incompatible type.
         """
-
         if not self.beam_model_path.is_file():
             raise FileNotFoundError(f"OpenTPS beam model not found: {self.beam_model_path}")
         if not self.ct_calibration_dir.is_dir():
