@@ -1,3 +1,5 @@
+"""Convert CTs, structure masks, and doses between pipeline and OpenTPS grids."""
+
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +27,7 @@ def make_nifti(values: Any, affine: Any) -> Any:
     image : nibabel.Nifti1Image
         In-memory image containing the supplied values and affine. No source
         header is copied and no file is written.
+
     """
     return nib.Nifti1Image(values, affine)  # type: ignore[no-untyped-call]
 
@@ -49,6 +52,7 @@ def canonical_image(image: Any) -> Any:
         Image whose voxel axes are ordered as close as possible to right,
         anterior, and superior. An already canonical image may be returned
         unchanged.
+
     """
     return nib.as_closest_canonical(image)  # type: ignore[no-untyped-call]
 
@@ -68,6 +72,7 @@ def grid_overlap_slices(source: Any, reference: Any) -> tuple[tuple[slice, ...],
         differ, origins differ by fractional voxels, or there is no overlap.
     numpy.linalg.LinAlgError
         If the reference affine has a singular spatial matrix.
+
     """
     if len(source.shape) != 3 or len(reference.shape) != 3:
         raise ValueError("Grid copying requires two 3D images")
@@ -130,6 +135,7 @@ def load_ct(path: Path) -> Any:
     ValueError
         If CT values are not finite and three-dimensional, or the canonical
         affine contains obliquity or shear unsupported by this OpenTPS bridge.
+
     """
     image: Any = nib.load(str(path))
     values = image.get_fdata(dtype=np.float32)
@@ -164,6 +170,7 @@ def pipeline_grid(planning_image: Any, shape: tuple[int, int, int]) -> Any:
     grid : nibabel.Nifti1Image
         Zero-filled uint8 image with the tensor's shape and reconstructed
         affine. This image describes geometry only; it contains no CT values.
+
     """
     # This runs in the parent pipeline. The OpenTPS worker must avoid loading PyTorch.
     from monai.data.meta_tensor import MetaTensor
@@ -220,6 +227,7 @@ def labels_on_grid(path: Path, reference: Any) -> NDArray[np.int16]:
         If the label map is not three-dimensional, contains non-finite values,
         its values are not close to integers under `numpy.allclose`, or its
         canonical shape or affine does not match the reference grid.
+
     """
     image: Any = nib.load(str(path))
     values = image.get_fdata()
@@ -250,6 +258,7 @@ def to_lps(image: Any) -> Any:
     -------
     lps : nibabel.spatialimages.SpatialImage
         Image with LPS voxel-axis orientation. Any obliquity or shear remains.
+
     """
     orientation = nib.orientations.ornt_transform(  # type: ignore[no-untyped-call]
         nib.orientations.io_orientation(image.affine),  # type: ignore[no-untyped-call]
@@ -285,6 +294,7 @@ def opentps_image(image: Any, image_class: Any, *, name: str) -> Any:
     converted : object
         Instance of `image_class` containing the reoriented values and LPS
         geometry. Intensities and physical units are unchanged.
+
     """
     lps = to_lps(image)
     affine = np.diag([-1.0, -1.0, 1.0, 1.0]) @ lps.affine
@@ -329,6 +339,7 @@ def dose_to_nifti(dose: Any, path: Path) -> None:
 
     OSError
         If the output file cannot be written.
+
     """
     values = np.asarray(dose.imageArray, dtype=np.float32)
     if values.ndim != 3 or not np.isfinite(values).all() or (values < 0).any() or not (values > 0).any():
@@ -361,5 +372,6 @@ def mask_image(values: Any, reference: Any) -> Any:
     mask : nibabel.Nifti1Image
         In-memory uint8 image using the reference affine. No resampling,
         shape validation, or file writing is performed.
+
     """
     return make_nifti(np.asarray(values, dtype=np.uint8), reference.affine)

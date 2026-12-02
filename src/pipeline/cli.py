@@ -1,3 +1,5 @@
+"""Command-line entry point for the test pipeline."""
+
 import argparse
 from pathlib import Path
 
@@ -54,6 +56,7 @@ def parse_args() -> argparse.Namespace:
         - dose_root
         - processed_ct_dir
         - metrics_dir
+
     """
     parser = argparse.ArgumentParser(description="Run CT generation testing pipeline.")
 
@@ -288,6 +291,7 @@ def build_config(args: argparse.Namespace) -> TestingConfig:
 
     ValueError
         If configuration settings or required intermediate inputs are invalid.
+
     """
     config_kwargs = {
         "stage": args.stage,
@@ -377,6 +381,7 @@ def run_stage(
     ------
     ValueError
         If `stage` is not supported.
+
     """
     if stage == "prepare":
         prepare_test_data(config)

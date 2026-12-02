@@ -1,3 +1,5 @@
+"""Image similarity and diversity metrics for 3D CT volumes."""
+
 import itertools
 import logging
 from pathlib import Path
@@ -52,6 +54,7 @@ def mae_3d(pred: torch.Tensor | np.ndarray, ref: torch.Tensor | np.ndarray) -> f
         If `pred` and `ref` have different shapes.
         If `pred` or `ref` is not 3-dimensional.
         If `pred` or `ref` contains NaN or infinite values.
+
     """
     device = resolve_metric_device(pred, ref)
     pred_t = as_metric_tensor(pred, device=device)
@@ -98,6 +101,7 @@ def ssim_3d(pred: torch.Tensor | np.ndarray, ref: torch.Tensor | np.ndarray, dat
         If `pred` or `ref` contains NaN or infinite values.
         If `data_min` is greater than `data_max`.
         If data falls outside of [data_min, data_max].
+
     """
     device = resolve_metric_device(pred, ref)
     pred_t = as_metric_tensor(pred, device=device)
@@ -183,6 +187,7 @@ def psnr_3d(pred: torch.Tensor | np.ndarray, ref: torch.Tensor | np.ndarray, dat
         If `pred` or `ref` contains NaN or infinite values.
         If `data_min` is greater than or equal to `data_max`.
         If data falls outside of [data_min, data_max].
+
     """
     device = resolve_metric_device(pred, ref)
     pred_t = as_metric_tensor(pred, device=device)
@@ -240,6 +245,7 @@ def sobel_edge_map_3d(arr: torch.Tensor | np.ndarray) -> torch.Tensor:
         If `arr` is empty.
         If `arr` is not 3-dimensional.
         If `arr` contains NaN or infinite values.
+
     """
     arr_t = as_metric_tensor(arr)
 
@@ -298,6 +304,7 @@ def sob_3d(pred: torch.Tensor | np.ndarray, ref: torch.Tensor | np.ndarray) -> f
         If `pred` or `ref` is not 3-dimensional.
         If `pred` and `ref` have different shapes.
         If `pred` or `ref` contains NaN or infinite values.
+
     """
     device = resolve_metric_device(pred, ref)
     pred_t = as_metric_tensor(pred, device=device)
@@ -369,6 +376,7 @@ def lpips_3d(
         If `pred` or `ref` contains NaN or infinite values.
         If `pred` or `ref` is not normalized to [data_min, data_max].
         If `max_slices` is less than 1.
+
     """
     device = resolve_metric_device(pred, ref)
     pred_t = as_metric_tensor(pred, device=device)
@@ -451,6 +459,7 @@ def calculate_similarity_metrics(
     writing either CSV. This permits independent variety and dose workflows
     to continue. Invalid tensor contents and metric execution failures still
     propagate; they are not treated as missing comparisons.
+
     """
     device = torch.device(config.device)
     rows = []
@@ -574,6 +583,7 @@ def calculate_pairwise_variety_metrics(
         If `max_lpips_slices` is less than 1.
         If the inputs are invalid. If no valid pairwise comparisons can be
         calculated, the metric file is skipped.
+
     """
     if len(ct_groups) == 0:
         raise ValueError("`ct_groups` cannot be empty")

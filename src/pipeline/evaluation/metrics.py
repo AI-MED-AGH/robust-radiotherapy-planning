@@ -1,3 +1,5 @@
+"""Orchestration for CT and dose evaluation."""
+
 import glob
 import logging
 from pathlib import Path
@@ -43,6 +45,7 @@ def evaluate_doses(
     warped_mask_cache : WarpedStructureMaskCache | None, optional
         Index of mask-file paths produced during structure evaluation this run.
         Reusing this cache avoids repeating planning-to-generated registration.
+
     """
     if not config.use_dose_metrics:
         logger.info("Skipping dose metrics: disabled by configuration")
@@ -143,6 +146,7 @@ def collect_original_cts(original_ct_dir: Path, *, allow_empty: bool = False) ->
 
     ValueError
         If no `.pt` files are found and `allow_empty` is `False`.
+
     """
     if not original_ct_dir.exists():
         raise FileNotFoundError(f"Original CT directory does not exist: {original_ct_dir}")
@@ -214,6 +218,7 @@ def collect_generated_cts(generated_ct_dir: Path) -> dict[str, list[Path]]:
 
     ValueError
         If no generated CT `.pt` files are found in `generated_ct_dir`.
+
     """
     if not generated_ct_dir.exists():
         raise FileNotFoundError(f"Generated CT directory does not exist: {generated_ct_dir}")
@@ -286,6 +291,7 @@ def evaluate_generated_cts(
     subject to their own input requirements. Generated CTs are still required,
     and missing input directories remain errors. Exceptions from called
     collection and metric functions propagate to the caller.
+
     """
     config.validate_intermediate_inputs("evaluate")
 

@@ -1,3 +1,5 @@
+"""Prepare patient inputs and dispatch robust dose calculations."""
+
 import copy
 import hashlib
 import json
@@ -74,6 +76,7 @@ def _run_opentps_worker(request_path: Path) -> dict[str, Any]:
 
     UnicodeDecodeError
         If the worker result cannot be decoded as UTF-8.
+
     """
     log_path = request_path.with_name("opentps.log")
     with log_path.open("w", encoding="utf-8") as stream:
@@ -124,6 +127,7 @@ class _PatientInputs:
     selected : dict[str, list[int]]
         Generated variant indices for each named scenario set. The worker
         adds the planning anatomy to every set during optimization.
+
     """
 
     patient_id: str
@@ -161,6 +165,7 @@ def _nifti(root: Path, patient: str, stem: str) -> Path:
 
     ValueError
         If both extensions exist.
+
     """
     matches = [path for suffix in (".nii.gz", ".nii") if (path := root / patient / f"{stem}{suffix}").is_file()]
     if not matches:
@@ -204,6 +209,7 @@ def collect_planning_inputs(config: TestingConfig, settings: OpenTPSSettings) ->
 
     FileNotFoundError
         If an original CT or the planning structure map is missing.
+
     """
     patients: dict[str, list[Path]] = {}
     for path in sorted(config.processed_ct_dir.rglob("*.pt")):
@@ -325,6 +331,7 @@ def _generated_anatomy(
 
     numpy.linalg.LinAlgError
         If grid validation requires solving a singular reference affine.
+
     """
     generated = load_tensor(path)
     if tuple(generated.shape) != grid.shape or not torch.isfinite(generated).all():
@@ -404,6 +411,7 @@ def _write_patient_request(
     OSError
         If a directory cannot be created or an image or request file cannot
         be written. Files written before a failure may remain on disk.
+
     """
     directory = (output_root / patient.patient_id).resolve()
     serialized = {}
@@ -510,6 +518,7 @@ def generate_robust_doses(config: TestingConfig) -> Path:
     numpy.linalg.LinAlgError
         If image orientation or resampling fails because an affine is singular
         or its decomposition does not converge.
+
     """
     settings = OpenTPSSettings.load(config.opentps_config_path)
     clear_directory_contents(config.robust_dose_dir)

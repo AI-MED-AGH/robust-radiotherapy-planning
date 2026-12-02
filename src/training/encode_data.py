@@ -1,3 +1,5 @@
+"""Encode training and validation CTs with a trained VAE."""
+
 from pathlib import Path
 
 import torch
@@ -18,8 +20,9 @@ def process_and_save_latents(
     config: TrainingConfig,
 ) -> None:
     """
-    Load the final trained VAE model, encode training and validation images into
-    their corresponding latent spaces using sliding window inference, and save them.
+    Encode and save training and validation CTs with the trained VAE.
+
+    Use sliding-window inference to encode each CT into its latent representation.
 
     Parameters
     ----------
@@ -33,6 +36,7 @@ def process_and_save_latents(
 
     RuntimeError
         If model checkpoint parsing or saving the processed latent representations fails.
+
     """
     # Resolve device
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
@@ -84,7 +88,7 @@ def process_and_save_latents(
 
 def main() -> None:
     """
-    The main entry point for encoding processed CT scans in .pt format through the trained VAE-GAN.
+    Encode processed CT tensors with the trained VAE-GAN.
 
     The VAE-GAN must be trained before this is run (`train_vae.py`).
 

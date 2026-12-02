@@ -1,3 +1,5 @@
+"""Displacement-field operations for PCA-based CT registration."""
+
 import numpy as np
 import SimpleITK as sitk
 import torch
@@ -9,10 +11,9 @@ def _create_normalized_grid(
     device: torch.device,
 ) -> torch.Tensor:
     """
-    Generate a 3D identity sampling grid with coordinates normalized to [-1, 1]
-    for PyTorch spatial transformations (`F.grid_sample`).
+    Generate a normalized 3D identity grid for PyTorch spatial sampling.
 
-    Constructs a 5D coordinate grid tensor scaled across all spatial dimensions.
+    Construct a 5D tensor with coordinates in [-1, 1] along each spatial dimension.
 
     Parameters
     ----------
@@ -27,6 +28,7 @@ def _create_normalized_grid(
     torch.Tensor
         Normalized identity coordinate sampling grid of shape (1, W, H, D, 3)
         with vector components ordered as [x, y, z] in the range [-1.0, 1.0].
+
     """
     W, H, D = shape
     grid_w = torch.linspace(-1, 1, W, device=device)
@@ -65,6 +67,7 @@ def warp_field_with_dvf(
     -------
     torch.Tensor
         Warped field of shape `(C, W, H, D)`.
+
     """
     device = field.device
     _, W, H, D = field.shape
@@ -115,6 +118,7 @@ def invert_dvf(
     -------
     torch.Tensor
         Inverted DVF of shape `(3, W, H, D)` in millimeters on `dvf.device`.
+
     """
     dvf_np = dvf.detach().cpu().numpy().astype(np.float64).transpose(3, 2, 1, 0)
     dvf_img = sitk.GetImageFromArray(dvf_np, isVector=True)
@@ -170,6 +174,7 @@ def compute_bspline_dvf(
     ------
     ValueError
         If input tensors are not 3D or if shapes of fixed and moving tensors mismatch.
+
     """
     if fixed_tensor.ndim != 3 or moving_tensor.ndim != 3:
         raise ValueError(

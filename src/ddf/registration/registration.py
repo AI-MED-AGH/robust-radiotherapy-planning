@@ -1,3 +1,5 @@
+"""Multiscale Demons registration for longitudinal CT image pairs."""
+
 import json
 import os
 from pathlib import Path
@@ -25,12 +27,13 @@ def smooth_and_resample(image: sitk.Image, shrink_factor: float, smoothing_sigma
 
     Parameters
     ----------
-        image : Image
-            The image to resample.
-        shrink_factor : float
-            A number greater than one, such that the new image's size is original_size/shrink_factor.
-        smoothing_sigma : float
-            Sigma for Gaussian smoothing, this is in physical (image spacing) units, not pixels.
+    image : Image
+        The image to resample.
+    shrink_factor : float
+        A number greater than one, such that the new image's size is original_size/shrink_factor.
+    smoothing_sigma : float
+        Sigma for Gaussian smoothing, this is in physical (image spacing) units, not pixels.
+
     """
     smoothed_image = sitk.SmoothingRecursiveGaussian(image, smoothing_sigma)  # type: ignore
 
@@ -65,8 +68,9 @@ def multiscale_demons(
     smoothing_sigmas: list[float] | None = None,
 ) -> sitk.DisplacementFieldTransform:
     """
-    Run the given registration algorithm in a multiscale fashion. The original scale should not be given as input as the
-    original images are implicitly incorporated as the base of the pyramid.
+    Run the registration algorithm from coarse to full resolution.
+
+    The original images form the base of the pyramid automatically.
 
     Assumptions:
     - `fixed_image` and `moving_image` are valid SimpleITK images with matching dimensionality (2D or 3D).
@@ -85,24 +89,23 @@ def multiscale_demons(
 
     Parameters
     ----------
-        registration_algorithm : DemonsRegistrationFilter
-        | DiffeomorphicDemonsRegistrationFilter
-        | FastSymmetricForcesDemonsRegistrationFilter:
-            Any registration algorithm that has an
-            Execute(fixed_image, moving_image, displacement_field_image) method.
-        fixed_image : Image
-            Resulting transformation maps points from
-            this image's spatial domain to the moving image spatial domain.
-        moving_image : Image
-            Resulting transformation maps points from the fixed_image's spatial domain to
-            this image's spatial domain.
-        initial_transform : Transform | None
-            Any SimpleITK transform, used to initialize the displacement field.
-        shrink_factors : list[float] | None
-            Shrink factors relative to the original image's size.
-        smoothing_sigmas : list[float] | None
-            Amount of smoothing which is done prior
-            to resampling the image using the given shrink factor. These are in physical (image spacing) units.
+    registration_algorithm : SimpleITK Demons registration filter
+        Any registration algorithm that has an
+        Execute(fixed_image, moving_image, displacement_field_image) method.
+    fixed_image : Image
+        Resulting transformation maps points from
+        this image's spatial domain to the moving image spatial domain.
+    moving_image : Image
+        Resulting transformation maps points from the fixed_image's spatial domain to
+        this image's spatial domain.
+    initial_transform : Transform | None
+        Any SimpleITK transform, used to initialize the displacement field.
+    shrink_factors : list[float] | None
+        Shrink factors relative to the original image's size.
+    smoothing_sigmas : list[float] | None
+        Amount of smoothing which is done prior
+        to resampling the image using the given shrink factor. These are in physical (image spacing) units.
+
     """
     # Create image pyramid
     fixed_images = [fixed_image]
@@ -155,9 +158,9 @@ def run_demons_registration_pipeline(
     smoothing_sigmas: list[float] | None = None,
 ) -> None:
     """
-    Run multiscale diffeomorphic demons registration for all image pairs defined in the
-    input data dictionary, save the resulting displacement fields and warped images, and
-    track completed cases in a JSON file.
+    Register all image pairs in the input data dictionary with multiscale diffeomorphic Demons.
+
+    Save the displacement fields and warped images, and record completed cases in a JSON file.
 
     Assumptions:
     - `data_dict_path` points to a valid JSON file with keys `"0"` and `"test"`.
@@ -177,21 +180,22 @@ def run_demons_registration_pipeline(
 
     Parameters
     ----------
-        data_dict_path : Path
-            Path to the JSON file containing the train, validation, and test image pairs.
-        save_transforms_dir : Path
-            Directory where displacement field images will be saved.
-        save_transformed_images_dir : Path
-            Directory where transformed moving images will be saved.
-        completed_path : Path
-            Path to the JSON file used to track already processed image pairs.
-        iterations : int
-            Number of iterations used by the diffeomorphic demons filter at each scale.
-        shrink_factors : list[float] | None
-            Shrink factors relative to the original image size for the multiscale pyramid.
-        smoothing_sigmas : list[float] | None
-            Gaussian smoothing sigmas used before resampling at each pyramid level.
-            These are given in physical (image spacing) units.
+    data_dict_path : Path
+        Path to the JSON file containing the train, validation, and test image pairs.
+    save_transforms_dir : Path
+        Directory where displacement field images will be saved.
+    save_transformed_images_dir : Path
+        Directory where transformed moving images will be saved.
+    completed_path : Path
+        Path to the JSON file used to track already processed image pairs.
+    iterations : int
+        Number of iterations used by the diffeomorphic demons filter at each scale.
+    shrink_factors : list[float] | None
+        Shrink factors relative to the original image size for the multiscale pyramid.
+    smoothing_sigmas : list[float] | None
+        Gaussian smoothing sigmas used before resampling at each pyramid level.
+        These are given in physical (image spacing) units.
+
     """
     if shrink_factors is None:
         shrink_factors = [16, 8, 4, 2]

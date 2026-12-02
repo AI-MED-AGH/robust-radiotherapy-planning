@@ -1,3 +1,5 @@
+"""Fit and save a PCA model of atlas-space displacement fields."""
+
 import random
 import re
 from pathlib import Path
@@ -44,6 +46,7 @@ def fit_pca_on_atlas_dvfs(
 
     ValueError
         If parameters violate sample count bounds or batch size limits.
+
     """
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -158,6 +161,7 @@ def save_pca_model_directory(
 
     save_dir : Path
         Target directory where model files and components will be written.
+
     """
     save_dir.mkdir(parents=True, exist_ok=True)
     comp_dir = save_dir / "components"
@@ -196,6 +200,7 @@ def process_and_save_pca(
 
     batch_size : int, default=10
         Number of volumes processed per incremental batch.
+
     """
     pca_model = fit_pca_on_atlas_dvfs(
         config=config,
@@ -211,7 +216,7 @@ def process_and_save_pca(
 
 def main() -> None:
     """
-    Main execution entry point for training and persisting the Global PCA model.
+    Train and save the global PCA model.
 
     Run via module execution:
         python -m src.training.train_pca

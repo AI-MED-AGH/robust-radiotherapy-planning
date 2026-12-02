@@ -1,3 +1,5 @@
+"""Configuration for OpenTPS robust dose calculation."""
+
 from __future__ import annotations
 
 import json
@@ -91,6 +93,7 @@ class OpenTPSSettings:
     ValueError
         If required labels, angles, scenario selections, or numeric settings are
         invalid. See :meth:`validate` for the checks performed.
+
     """
 
     beam_model_path: Path
@@ -145,6 +148,7 @@ class OpenTPSSettings:
         ValueError
             If required settings are missing, an OAR label cannot be converted
             to an integer, or settings fail `validate` checks.
+
         """
         with path.open(encoding="utf-8") as stream:
             values = json.load(stream)
@@ -173,6 +177,7 @@ class OpenTPSSettings:
             If a planning value fails validation.
         TypeError, AttributeError
             If a setting has an incompatible type.
+
         """
         if not self.beam_model_path.is_file():
             raise FileNotFoundError(f"OpenTPS beam model not found: {self.beam_model_path}")

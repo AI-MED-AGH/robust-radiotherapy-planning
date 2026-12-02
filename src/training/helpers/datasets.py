@@ -1,3 +1,5 @@
+"""Datasets for paired patient fractions."""
+
 import re
 from pathlib import Path
 
@@ -25,9 +27,11 @@ class PatientFractionPairDataset(Dataset[dict[str, torch.Tensor]]):
 
     ValueError
         If no valid patient fraction pairs are discovered in the directory.
+
     """
 
     def __init__(self, data_dir: str | Path) -> None:
+        """Index planning and follow-up fraction pairs in the data directory."""
         self.data_dir = Path(data_dir)
 
         if not self.data_dir.exists():
@@ -69,6 +73,7 @@ class PatientFractionPairDataset(Dataset[dict[str, torch.Tensor]]):
         -------
         int
             The number of pairs in the dataset.
+
         """
         return len(self.pairs)
 
@@ -95,6 +100,7 @@ class PatientFractionPairDataset(Dataset[dict[str, torch.Tensor]]):
 
         RuntimeError
             If loading either tensor file fails due to internal file corruption or disk I/O errors.
+
         """
         try:
             target_path, condition_path = self.pairs[idx]

@@ -1,3 +1,5 @@
+"""Distributed training setup and loss synchronization."""
+
 import os
 
 import torch
@@ -25,6 +27,7 @@ def init_distributed() -> tuple[int, int, int, bool, torch.device]:
     ------
     RuntimeError
         If process group initialization with the NCCL backend fails.
+
     """
     if "RANK" in os.environ and "WORLD_SIZE" in os.environ:
         rank = int(os.environ["RANK"])
@@ -75,6 +78,7 @@ def synchronize_loss(losses: dict[str, torch.Tensor], is_distributed: bool, worl
     ------
     RuntimeError
         If inter-node communication or tensor reduction fails in distributed execution.
+
     """
     if not losses:
         return {}

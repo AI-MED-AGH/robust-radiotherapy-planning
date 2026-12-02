@@ -1,3 +1,5 @@
+"""Configuration and path validation for the test pipeline."""
+
 # NOTICE: This file utilizes configurations derived from: https://huggingface.co/nvidia/NV-Generate-CT
 # Licensed by NVIDIA Corporation under the NVIDIA Open Model License.
 
@@ -279,6 +281,7 @@ class TestingConfig:
     Output directories are automatically created during initialization.
     This class stores and validates configuration values only and does
     not load data or models.
+
     """
 
     # Derived paths are assigned in __post_init__ before validation.
@@ -383,8 +386,7 @@ class TestingConfig:
 
     def __post_init__(self, path_overrides: dict[str, Path] | None) -> None:
         """
-        Initialize default model configurations, create output directories,
-        and validate basic pipeline settings.
+        Initialize model defaults, create output directories, and validate settings.
 
         This method is called automatically by the dataclass immediately after
         object creation.
@@ -402,6 +404,7 @@ class TestingConfig:
 
         ValueError
             If inference settings are invalid or a path override key is unknown.
+
         """
         self._set_default_paths(path_overrides)
         self._set_default_vae_config()
@@ -452,6 +455,7 @@ class TestingConfig:
         method does not create directories or validate the selected paths. Each call
         recalculates all derived paths, replacing their previous values. Changing
         a root or split afterward does not automatically recalculate derived paths.
+
         """
         default_paths = {
             "ct_root": self.data_root / "CT",
@@ -510,6 +514,7 @@ class TestingConfig:
         or enabled metrics, including when `validate_paths` is false.
         Existing directories and their contents are preserved. If creation
         fails, directories already created by this call remain on disk.
+
         """
         self.output_root.mkdir(parents=True, exist_ok=True)
         self.processed_ct_dir.mkdir(parents=True, exist_ok=True)
@@ -551,6 +556,7 @@ class TestingConfig:
         CT paths, so an existing split JSON or default weights directory is not
         required. Intermediate files are checked separately before outputs are
         created.
+
         """
         if self.stage not in PIPELINE_STAGES:
             raise ValueError(f"Unsupported pipeline stage: {self.stage}")
@@ -634,6 +640,7 @@ class TestingConfig:
 
         ValueError
             If no required intermediate tensor files are present.
+
         """
         generate_requirement = (
             (self.atlas_dvf_dir, "*.pt", "encode")
@@ -690,6 +697,7 @@ class TestingConfig:
         ------
         ValueError
             If inference settings are invalid.
+
         """
         if self.model_type not in MODEL_TYPE:
             raise ValueError(f"`model_type` must be one of: {MODEL_TYPE}. Got {self.model_type}")
@@ -822,9 +830,7 @@ class TestingConfig:
             raise ValueError(f"`dose_vx_thresholds` values must be non-negative. Got {self.dose_vx_thresholds}")
 
     def _set_default_vae_config(self) -> None:
-        """
-        Set default MAISI VAE configuration if no custom config was provided.
-        """
+        """Set default MAISI VAE configuration if no custom config was provided."""
         if self.vae_config is None:
             self.vae_config = {
                 "spatial_dims": 3,
@@ -847,10 +853,7 @@ class TestingConfig:
             }
 
     def _set_default_rflow_config(self) -> None:
-        """
-        Set default MAISI rectified flow U-Net configuration if no custom config
-        was provided.
-        """
+        """Set the default MAISI rectified flow U-Net configuration when no override is provided."""
         if self.rflow_config is None:
             self.rflow_config = {
                 "spatial_dims": 3,
@@ -870,9 +873,7 @@ class TestingConfig:
             }
 
     def _set_default_scheduler_config(self) -> None:
-        """
-        Set default scheduler configuration if no custom config was provided.
-        """
+        """Set default scheduler configuration if no custom config was provided."""
         if self.scheduler_config is None:
             self.scheduler_config = {
                 "num_train_timesteps": 1000,

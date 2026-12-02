@@ -1,3 +1,5 @@
+"""Load and execute a patient planning request in the OpenTPS worker."""
+
 import json
 import logging
 import sys
@@ -43,6 +45,7 @@ def _load_anatomies(entries: dict[str, Any]) -> dict[int, tuple[Any, dict[int, A
         the value or grid checks in `load_ct`.
     OSError, nibabel.filebasedimages.ImageFileError
         If a CT or mask cannot be opened as an image.
+
     """
     anatomies = {}
     for index, entry in entries.items():
@@ -121,6 +124,7 @@ def run_request(request_path: Path) -> Path:
     OpenTPS and its native dependencies are imported before this function is
     called; import failures occur at module import time. Errors from OpenTPS
     calibration readers and MCsquare are propagated without wrapping.
+
     """
     request = json.loads(request_path.read_text(encoding="utf-8"))
     settings = OpenTPSSettings.load(Path(request["settings_path"]))

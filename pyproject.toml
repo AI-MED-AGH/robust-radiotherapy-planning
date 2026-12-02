@@ -58,10 +58,13 @@ extend-include = ["*.ipynb"]
 
 # Define which issues to flag
 [tool.ruff.lint]
-# E: Error, F: Pyflakes, I: Isort, UP: Pyupgrade, B: Bugbear
-select = ["E", "F", "I", "UP", "B"]
-# Put multiline summaries below the opening quotes and function bodies directly after docstrings.
-extend-select = ["D202", "D213"]
+# E: Error, F: Pyflakes, I: Isort, UP: Pyupgrade, B: Bugbear, D: pydocstyle
+select = ["E", "F", "I", "UP", "B", "D"]
+ignore = [
+    "D203",  # D211 and the formatter place class docstrings directly below the definition.
+    "D206",  # The formatter controls docstring indentation.
+    "D212",  # D213 puts multiline summaries below the opening quotes.
+]
 fixable = ["ALL"]
 
 # Jupyter Notebook specific settings
