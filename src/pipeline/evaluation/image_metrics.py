@@ -442,7 +442,7 @@ def calculate_similarity_metrics(
         Original/reference CT tensor paths grouped by patient ID. Planning CTs
         are excluded before generated-vs-real comparisons are calculated.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration object containing evaluation settings and directory paths.
 
     lpips_model : LPIPSModel | None, optional
@@ -568,7 +568,7 @@ def calculate_pairwise_variety_metrics(
     ct_groups : dict[str, list[Path]]
         Dictionary mapping patient IDs to CT tensor paths.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration object containing evaluation settings.
 
     lpips_model : LPIPSModel | None, optional

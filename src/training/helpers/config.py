@@ -9,7 +9,7 @@ from typing import Any
 @dataclass
 class TrainingConfig:
     """
-    Store configuration and architectural parameters for the MAISI CT training pipeline.
+    Store configuration and architectural parameters for the CT training pipeline.
 
     This class maintains, normalizes, and validates spatial, intensity, hyperparameter,
     and filesystem structural requirements for both VAE and U-Net optimization tasks.
@@ -217,15 +217,15 @@ class TrainingConfig:
     data_max: int = 1500
 
     # Directories for outputs
-    processed_ct_dir_train: Path = Path("RESULTS/MAISI_TRAINING/processed_ct/train")
-    processed_ct_dir_val: Path = Path("RESULTS/MAISI_TRAINING/processed_ct/val")
-    latent_ct_dir_train: Path = Path("RESULTS/MAISI_TRAINING/latents/train")
-    latent_ct_dir_val: Path = Path("RESULTS/MAISI_TRAINING/latents/val")
-    dvf_dir_train: Path = Path("RESULTS/MAISI_TRAINING/dvfs/train")
-    pca_model_dir: Path = Path("RESULTS/MAISI_TRAINING/pca")
+    processed_ct_dir_train: Path = Path("RESULTS/TRAINING/processed_ct/train")
+    processed_ct_dir_val: Path = Path("RESULTS/TRAINING/processed_ct/val")
+    latent_ct_dir_train: Path = Path("RESULTS/TRAINING/latents/train")
+    latent_ct_dir_val: Path = Path("RESULTS/TRAINING/latents/val")
+    dvf_dir_train: Path = Path("RESULTS/TRAINING/dvfs/train")
+    pca_model_dir: Path = Path("RESULTS/TRAINING/pca")
 
     # Where to save the atlas CT
-    atlas_ct_path: Path = Path("RESULTS/MAISI_TRAINING/pca/atlas.pt")
+    atlas_ct_path: Path = Path("RESULTS/TRAINING/pca/atlas.pt")
 
     # Model weights
     rflow_weight_path: Path = Path("RESULTS/weights/diff_unet_3d_rflow-ct.pt")
@@ -233,7 +233,7 @@ class TrainingConfig:
     # Latent sampling config
     latent_scale: float = 1.949401
 
-    # MAISI-specific config
+    # Spacing config
     spacing: tuple[float, float, float] = (1.171875, 1.171875, 3.0)
 
     # Custom sliding-window inference

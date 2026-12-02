@@ -16,7 +16,7 @@ def generate_and_save_all_dvfs(config: TrainingConfig) -> None:
 
     Parameters
     ----------
-    config : MaisiTrainingConfig
+    config : TrainingConfig
         Global configuration object containing directory paths (`processed_ct_dir_train`,
         `dvf_dir_train`, `atlas_ct_path`) and registration hyperparameters.
 

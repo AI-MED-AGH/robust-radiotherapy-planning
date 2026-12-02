@@ -12,7 +12,7 @@ from src.pipeline.stages import PIPELINE_STAGES, PipelineStage
 
 def parse_args() -> argparse.Namespace:
     """
-    Parse command-line arguments for the MAISI testing pipeline.
+    Parse command-line arguments for the testing pipeline.
 
     The CLI supports running individual pipeline stages or the complete
     pipeline.
@@ -56,7 +56,7 @@ def parse_args() -> argparse.Namespace:
         - metrics_dir
     """
 
-    parser = argparse.ArgumentParser(description="Run MAISI-based CT generation testing pipeline.")
+    parser = argparse.ArgumentParser(description="Run CT generation testing pipeline.")
 
     parser.add_argument(
         "stage",
@@ -262,9 +262,9 @@ def parse_args() -> argparse.Namespace:
 
 def build_config(args: argparse.Namespace) -> TestingConfig:
     """
-    Build a MAISI testing configuration from parsed CLI arguments.
+    Build a testing configuration from parsed CLI arguments.
 
-    This function converts command-line arguments into a `MaisiTestingConfig`
+    This function converts command-line arguments into a `TestingConfig`
     object. Runtime options are passed directly to the constructor. Optional
     path flags are collected in `path_overrides` and applied during config
     initialization, before input validation and output directory creation.
@@ -276,8 +276,8 @@ def build_config(args: argparse.Namespace) -> TestingConfig:
 
     Returns
     -------
-    config : MaisiTestingConfig
-        Configuration object used by the MAISI testing pipeline.
+    config : TestingConfig
+        Configuration object used by the testing pipeline.
 
     Raises
     ------
@@ -351,7 +351,7 @@ def run_stage(
     config: TestingConfig,
 ) -> None:
     """
-    Run one selected MAISI testing pipeline stage.
+    Run one selected testing pipeline stage.
 
     Preparation and inference replace their own outputs. Evaluation stages
     stage CSV files before publishing them, preserving previous results if
@@ -372,7 +372,7 @@ def run_stage(
     stage : PipelineStage
         Pipeline stage to run.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration object.
 
     Raises
@@ -417,7 +417,7 @@ def run_stage(
 
 def main() -> None:
     """
-    Run the MAISI testing pipeline CLI.
+    Run the testing pipeline CLI.
 
     This function:
     - parses command-line arguments

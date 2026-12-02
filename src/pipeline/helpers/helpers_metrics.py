@@ -49,7 +49,7 @@ def build_lpips_model(config: TestingConfig) -> LPIPSModel | None:
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing LPIPS settings, including
         ``use_lpips``, ``lpips_net``, and ``device``.
 
@@ -217,7 +217,7 @@ def cache_patient_cts(
     paths : list[Path]
         CT tensor paths for a single patient.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing CT intensity range settings.
 
     device : torch.device

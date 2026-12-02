@@ -291,7 +291,7 @@ class TestingConfig:
     opentps_config_path: Path = field(init=False)
 
     # Output paths
-    output_root: Path = Path("RESULTS/MAISI_TESTING")
+    output_root: Path = Path("RESULTS/TESTING")
     evaluation_split: Literal["test", "val"] = "test"
     validation_fold: int = 0
 
@@ -319,7 +319,7 @@ class TestingConfig:
     latent_scale: float = 1.949401
     device: str = field(default_factory=lambda: "cuda" if torch.cuda.is_available() else "cpu")
 
-    # MAISI-specific config
+    # Spacing config
     spacing: tuple[float, float, float] = (1.171875, 1.171875, 3.0)
 
     # CT intensity normalization range
@@ -635,7 +635,7 @@ class TestingConfig:
         ------
         FileNotFoundError
             If a required intermediate directory does not exist.
-        
+
         ValueError
             If no required intermediate tensor files are present.
         """
@@ -661,7 +661,7 @@ class TestingConfig:
                 raise ValueError(
                     f"No required intermediate CT tensors found in: {directory}. Run '{prerequisite}' first"
                 )
-        
+
         if stage == "generate" and self.model_type == "pca":
             if not self.processed_ct_dir.is_dir():
                 raise FileNotFoundError(
@@ -672,10 +672,10 @@ class TestingConfig:
                     f"No prepared planning CTs (*fraction_1_*.pt) found in: {self.processed_ct_dir}; "
                     "run 'prepare' first"
                 )
-        
+
         if stage == "evaluate" and not self.processed_ct_dir.is_dir():
             raise FileNotFoundError(f"Reference CT directory does not exist: {self.processed_ct_dir}")
-        
+
         needs_planning = stage == "dose-generate" or (
             stage in {"evaluate", "dose-evaluate"} and self.generate_robust_doses
         )

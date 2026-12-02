@@ -123,7 +123,7 @@ def postprocess_ct(
     ct_normalized : torch.Tensor
         Normalized CT tensor with values nominally in `[0, 1]`.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration object providing `data_min` and `data_max` intensity bounds.
 
     Returns
@@ -161,7 +161,7 @@ def load_rflow_model(
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration object containing the rectified flow model config and
         checkpoint path.
 
@@ -234,7 +234,7 @@ def decode_latent_to_ct(
     vae_model : AutoencoderKlMaisi
         Loaded MAISI VAE model.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration object containing decoder window size, inference settings,
         and CT intensity range values.
 
@@ -283,7 +283,7 @@ def generate_image_flow_cts(config: TestingConfig) -> None:
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing paths, model configs, scheduler
         settings, and inference parameters.
 
@@ -524,7 +524,7 @@ def generate_pca_cts(config: TestingConfig) -> None:
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing `pca_model_dir`, `atlas_dvf_dir`,
         `processed_ct_dir`, `generated_ct_dir`, `spacing`, `cts_per_patient`,
         `data_min`, and `data_max`.
@@ -629,7 +629,7 @@ def run_generation(config: TestingConfig) -> None:
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Testing configuration object specifying `model_type` and pipeline paths.
 
     Raises

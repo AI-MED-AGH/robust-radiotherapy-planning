@@ -246,7 +246,7 @@ def parse_tensor(tensor: torch.Tensor) -> torch.Tensor:
     """
     Normalize the shape of a given Tensor.
 
-    This helper parses tensors used by different stages of the MAISI testing
+    This helper parses tensors used by different stages of the testing
     pipeline to a unified shape.
 
     Shape handling:
@@ -283,7 +283,7 @@ def load_tensor(path: str | Path) -> torch.Tensor:
     """
     Load a tensor from a `.pt` file and normalize its shape.
 
-    This helper loads tensors saved by different stages of the MAISI testing
+    This helper loads tensors saved by different stages of the testing
     pipeline. It supports files that contain either a raw tensor or a
     dictionary with an `"image"` key.
 
@@ -395,7 +395,7 @@ def load_hu_tensor(
     path : Path
         Path to the saved CT tensor.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing CT intensity range settings.
 
     device : torch.device

@@ -23,7 +23,7 @@ def process_and_save_latents(
 
     Parameters
     ----------
-    config : MaisiTrainingConfig
+    config : TrainingConfig
         Training configuration object containing path alignments and extraction settings.
 
     Raises

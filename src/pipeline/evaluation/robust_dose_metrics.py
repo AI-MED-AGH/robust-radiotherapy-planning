@@ -24,7 +24,7 @@ def evaluate_robust_doses(config: TestingConfig) -> None:
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration supplying the robust-dose manifest directory,
         output metrics directory, structure labels, Dx volume percentages,
         Vx dose thresholds and DVH dose-bin width.

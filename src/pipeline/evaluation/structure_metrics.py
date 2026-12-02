@@ -143,7 +143,7 @@ def calculate_structure_similarity_metrics(
         should contain the planning CT and one or more non-planning reference
         CTs.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing structure labels, spacing,
         registration settings, and output paths.
 

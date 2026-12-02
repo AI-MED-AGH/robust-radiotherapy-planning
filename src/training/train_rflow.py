@@ -134,7 +134,7 @@ def train(config: TrainingConfig) -> None:
 
     Parameters
     ----------
-    config : MaisiTrainingConfig
+    config : TrainingConfig
         Training configuration object storing network hyper-parameters and storage configurations.
 
     Raises

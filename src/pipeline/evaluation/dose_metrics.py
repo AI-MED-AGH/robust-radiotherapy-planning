@@ -57,7 +57,7 @@ def dose_volume_histogram(
     mask : torch.Tensor | np.ndarray
         Binary structure mask on the same grid as ``dose``.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration supplying ``dose_dvh_bin_width``, the positive
         spacing between consecutive dose thresholds in the same units as ``dose``.
 
@@ -264,7 +264,7 @@ def _clinical_metric_values(
     mask : torch.Tensor
         Boolean or binary structure mask on the same grid as ``dose``.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration providing the requested Dx volume percentages and Vx
         dose thresholds.
 
@@ -315,7 +315,7 @@ def _append_single_dose_rows(
     masks : dict[int, torch.Tensor]
         Structure masks keyed by integer label.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration defining clinical metrics.
 
     metadata : dict[str, Any]
@@ -370,7 +370,7 @@ def _evaluate_dose_on_real_structures(
         Clinical fraction-1 dose paths keyed by patient identifier, used as
         fallbacks when a patient dose is unavailable.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration containing processed CT, structure, dose, and clinical
         metric settings.
 
@@ -455,7 +455,7 @@ def _evaluate_dose_on_generated_structures(
     reference_groups : dict[str, Path]
         Single clinical fraction-1 dose path keyed by patient identifier.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration containing generated CT, structure, and metric settings.
 
     dose_source : str
@@ -586,7 +586,7 @@ def evaluate_original_anatomy_comparison(config: TestingConfig) -> None:
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing dose directories, structure labels,
         clinical metric settings, preprocessing options, and the output path.
 
@@ -657,7 +657,7 @@ def evaluate_scenario_robustness(
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing predicted and reference dose paths,
         generated CT paths, structure labels, and clinical metric settings.
 
@@ -703,7 +703,7 @@ def evaluate_base_dose_smoke_test(
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing reference dose paths, generated CT
         paths, structure labels, clinical metric settings, and output paths.
 
@@ -772,7 +772,7 @@ def calculate_dose_evaluation_metrics(
     references : dict[str, Path]
         Single clinical fraction-1 dose path keyed by patient ID.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing metric device, structure labels,
         dose metric settings, and output paths.
 
@@ -1063,7 +1063,7 @@ def evaluate_predicted_doses(
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing dose directories, metric settings,
         and output paths.
 

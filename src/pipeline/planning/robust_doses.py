@@ -184,7 +184,7 @@ def collect_planning_inputs(config: TestingConfig, settings: OpenTPSSettings) ->
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration supplying prepared, generated, original CT and
         structure directories.
 
@@ -295,7 +295,7 @@ def _generated_anatomy(
     grid : nibabel.spatialimages.SpatialImage
         Geometry of the pipeline's padded and centre-cropped tensor.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         HU bounds and registration settings. A shallow copy receives the
         patch grid's voxel spacing; the supplied configuration is unchanged.
 
@@ -462,7 +462,7 @@ def generate_robust_doses(config: TestingConfig) -> Path:
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration providing the OpenTPS settings path, input
         directories, tensor geometry, HU bounds and robust-dose output root.
 

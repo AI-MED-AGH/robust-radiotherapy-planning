@@ -38,7 +38,7 @@ def save_warped_structure_masks(
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration providing the cache directory and required labels.
 
     generated_ct_path : Path
@@ -78,7 +78,7 @@ def load_warped_structure_masks(
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration providing the required structure labels.
 
     generated_ct_path : Path
@@ -201,7 +201,7 @@ class PatientContextManager:
     specs : dict[str, dict[str, Any]]
         Pre-validated specifications containing file paths keyed by patient ID.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing structure labels and registration settings.
 
     structure_transform : Any
@@ -295,7 +295,7 @@ def get_structure_label_transform(config: TestingConfig) -> Compose:
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing target image size.
 
     Returns
@@ -446,7 +446,7 @@ def structure_path_for_ct(ct_path: Path, config: TestingConfig) -> Path:
         Processed CT tensor path, for example
         ``Patient_01_fraction_2_.pt``.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing ``structures_root``.
 
     Returns
@@ -475,7 +475,7 @@ def _tensor_to_sitk_image(tensor: torch.Tensor, config: TestingConfig, pixel_id:
     tensor : torch.Tensor
         Pipeline image or mask tensor with shape ``[H, W, D]``.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing voxel spacing.
 
     pixel_id : int
@@ -689,7 +689,7 @@ def register_planning_ct_to_generated_ct(
     generated_ct : torch.Tensor
         Generated CT in HU-like units.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing spacing and demons-registration
         settings.
 
@@ -754,7 +754,7 @@ def warp_planning_mask_to_generated_ct(
         SimpleITK transform mapping generated/fixed-grid points into
         planning/moving mask space.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing spacing and image-grid settings.
 
     Returns
@@ -804,7 +804,7 @@ def calculate_structure_registration_result(
     planning_ct : torch.Tensor
         Planning CT tensor in HU-like units on CPU.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing CT intensity range, spacing, and
         demons-registration settings.
 

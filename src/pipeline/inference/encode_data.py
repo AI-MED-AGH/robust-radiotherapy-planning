@@ -47,7 +47,7 @@ def build_processed_ct_loader(
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration object containing input/output directories.
 
     save_dir : Path | None, default=None
@@ -132,7 +132,7 @@ def load_vae_model(
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration object containing VAE architecture and weight path.
 
     device : torch.device
@@ -195,7 +195,7 @@ def encode_latents(config: TestingConfig) -> None:
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration object containing model paths, output paths, and
         inference settings.
 
@@ -321,7 +321,7 @@ def encode_atlas_dvf(config: TestingConfig) -> None:
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration object containing processed CT paths, `pca_model_dir`,
         `atlas_dvf_dir`, and `spacing`.
 
@@ -375,7 +375,7 @@ def encode_data(config: TestingConfig) -> None:
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Testing configuration object specifying `model_type` and pipeline paths.
 
     Raises

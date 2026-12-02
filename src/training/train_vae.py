@@ -174,7 +174,7 @@ def train(config: TrainingConfig) -> None:
 
     Parameters
     ----------
-    config : MaisiTrainingConfig
+    config : TrainingConfig
         Training configuration object.
 
     Raises

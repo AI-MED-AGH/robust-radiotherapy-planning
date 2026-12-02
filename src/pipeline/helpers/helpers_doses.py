@@ -134,7 +134,7 @@ def _structure_path_for_dose(dose_path: Path, config: TestingConfig) -> Path:
     dose_path : Path
         Dose file whose patient and fraction identify the structure label map.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing `structures_root`.
 
     Returns
@@ -159,7 +159,7 @@ def get_dose_transform(config: TestingConfig) -> Compose:
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing `target_image_size`.
 
     Returns
@@ -323,7 +323,7 @@ def generated_ct_lookup(config: TestingConfig) -> dict[str, Path]:
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing `generated_ct_dir`.
 
     Returns
@@ -353,7 +353,7 @@ def _planning_ct_path_for_patient(patient_id: str, config: TestingConfig) -> Pat
     patient_id : str
         Patient identifier.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing `processed_ct_dir`.
 
     Returns
@@ -534,7 +534,7 @@ def planning_masks_for_dose(
     structure_transform : Compose
         Label-preserving preprocessing transform applied to the structure map.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration containing the structures root and evaluated labels.
 
     Returns
@@ -563,7 +563,7 @@ def write_scenario_outputs(rows: list[dict[str, Any]], config: TestingConfig, st
     rows : list[dict[str, Any]]
         Long-form scenario metric records.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration containing the metrics output directory.
 
     stem : str
@@ -609,7 +609,7 @@ def write_smoke_test_outputs(rows: list[dict[str, Any]], config: TestingConfig) 
     rows : list[dict[str, Any]]
         Long-form original- and generated-anatomy metric records.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration containing the metrics output directory.
 
     Returns
@@ -761,7 +761,7 @@ def warp_planning_masks_for_predicted_dose(
     generated_mask_cache : WarpedStructureMaskCache
         Current run's index of generated CT paths to mask files on disk.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing CT, structure, and registration
         settings.
 
@@ -928,7 +928,7 @@ def load_dose_comparison_data(
     generated_mask_cache : WarpedStructureMaskCache
         Current run's index of generated CT paths to mask files on disk.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing paths and preprocessing settings.
 
     Returns

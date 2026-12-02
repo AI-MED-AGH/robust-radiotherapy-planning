@@ -21,7 +21,7 @@ from src.tensor_io import save_pt
 
 def get_ct_preprocessing_transform(config: TestingConfig) -> Compose:
     """
-    Create preprocessing transform for MAISI planning CT inference.
+    Create preprocessing transform for planning CT inference.
 
     The transform:
     - loads a CT image from disk
@@ -67,12 +67,12 @@ def process_and_save_cts(
 
     Assumptions:
     - Output tensors are saved as `.pt` files.
-    - Saved planning CT tensors are later used by the MAISI VAE encoder.
+    - Saved planning CT tensors are later used by the encoding stage.
     - Saved non-planning CT tensors are used as real CTs during evaluation.
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration object containing pipeline paths and settings.
 
     data_path_list : list[str] | list[dict[str, Any]]
@@ -134,7 +134,7 @@ def prepare_test_data(
     folds: int = 5,
 ) -> None:
     """
-    Prepare MAISI evaluation data from the configured split.
+    Prepare evaluation data from the configured split.
 
     This function:
     - creates or loads the longitudinal CT train/validation/test split
@@ -152,7 +152,6 @@ def prepare_test_data(
         Patient_<id>_fraction_2_.nii.gz
         ...
     - Fraction 1 is the planning CT.
-    - Planning CT is used as the condition image for MAISI generation.
     - All CT fractions are saved so evaluation can compare generated CTs
       against real non-planning CTs.
     - The output directory is:
@@ -160,7 +159,7 @@ def prepare_test_data(
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration object containing data paths, output paths, model paths,
         and inference settings.
 
@@ -218,9 +217,7 @@ def prepare_test_data(
         data_path_list = fold_dict["val"]
 
     if len(data_path_list) == 0:
-        raise ValueError(
-            f"The {config.evaluation_split} split is empty. Cannot prepare MAISI {config.evaluation_split} data"
-        )
+        raise ValueError(f"The {config.evaluation_split} split is empty. Cannot prepare {config.evaluation_split} data")
 
     process_and_save_cts(
         config=config,

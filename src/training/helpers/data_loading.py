@@ -26,7 +26,7 @@ def get_ct_preprocessing_transform(config: TrainingConfig) -> Compose:
 
     Parameters
     ----------
-    config : MaisiTrainingConfig
+    config : TrainingConfig
         Training configuration object.
 
     Returns
@@ -72,7 +72,7 @@ def _get_ct_transform_train(config: TrainingConfig) -> Compose:
 
     Parameters
     ----------
-    config : MaisiTrainingConfig
+    config : TrainingConfig
         Training configuration object.
 
     Returns
@@ -101,7 +101,7 @@ def _get_ct_transform_val(config: TrainingConfig) -> Compose:
 
     Parameters
     ----------
-    config : MaisiTrainingConfig
+    config : TrainingConfig
         Training configuration object.
 
     Returns
@@ -126,7 +126,7 @@ def get_ct_dataloaders(
 
     Parameters
     ----------
-    config : MaisiTrainingConfig
+    config : TrainingConfig
         Training configuration object.
 
     is_distributed : bool

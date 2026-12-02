@@ -18,7 +18,7 @@ def vae_init(config: TrainingConfig) -> AutoencoderKlMaisi:
 
     Parameters
     ----------
-    config : MaisiTrainingConfig
+    config : TrainingConfig
         Training configuration object.
 
     Returns
@@ -38,7 +38,7 @@ def discriminator_init(config: TrainingConfig) -> PatchDiscriminator:
 
     Parameters
     ----------
-    config : MaisiTrainingConfig
+    config : TrainingConfig
         Training configuration object containing discriminator architecture parameters.
 
     Returns
@@ -58,7 +58,7 @@ def unet_init(config: TrainingConfig) -> DiffusionModelUNetMaisi:
 
     Parameters
     ----------
-    config : MaisiTrainingConfig
+    config : TrainingConfig
         Training configuration object containing UNet configurations and foundation weight file paths.
 
     Returns

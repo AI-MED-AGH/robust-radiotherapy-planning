@@ -23,7 +23,7 @@ def process_ct(path: Path, transform: Compose, config: TrainingConfig, validatio
     transform : Compose
         The transform to perform on the given image.
 
-    config : MaisiTrainingConfig
+    config : TrainingConfig
         Training configuration object.
 
     validation : bool
@@ -77,7 +77,7 @@ def process_and_save_cts(
 
     Parameters
     ----------
-    config : MaisiTrainingConfig
+    config : TrainingConfig
         Training configuration object containing data paths and directory settings.
 
     Raises

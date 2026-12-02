@@ -22,7 +22,7 @@ def fit_pca_on_atlas_dvfs(
 
     Parameters
     ----------
-    config : MaisiTrainingConfig
+    config : TrainingConfig
         Configuration object containing dataset paths and voxel spacing metadata.
 
     n_components : int
@@ -190,7 +190,7 @@ def process_and_save_pca(
 
     Parameters
     ----------
-    config : MaisiTrainingConfig
+    config : TrainingConfig
         Training configuration object.
 
     n_components : int, default=5

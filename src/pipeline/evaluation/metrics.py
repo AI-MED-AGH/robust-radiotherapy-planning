@@ -36,7 +36,7 @@ def evaluate_doses(
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing workflow flags, dose directories,
         metric settings, structure labels, and output paths.
 
@@ -261,7 +261,7 @@ def evaluate_generated_cts(
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration object containing evaluation settings.
 
     Raises
