@@ -18,7 +18,7 @@ from torch.optim.lr_scheduler import LinearLR, PolynomialLR, SequentialLR
 from torch.utils.data.distributed import DistributedSampler
 
 from src.tensor_io import save_pt
-from src.training.helpers.config import MaisiTrainingConfig
+from src.training.helpers.config import TrainingConfig
 from src.training.helpers.datasets import PatientFractionPairDataset
 from src.training.helpers.distributed_learning import init_distributed, synchronize_loss
 from src.training.helpers.ema import EMA
@@ -128,13 +128,13 @@ def load_checkpoint(
     return cast(int, checkpoint["epoch"])
 
 
-def train(config: MaisiTrainingConfig) -> None:
+def train(config: TrainingConfig) -> None:
     """
     Main pipeline optimization execution wrapper for the Rectified Flow UNet context.
 
     Parameters
     ----------
-    config : MaisiTrainingConfig
+    config : TrainingConfig
         Training configuration object storing network hyper-parameters and storage configurations.
 
     Raises
@@ -388,7 +388,7 @@ def main() -> None:
 
         python -m src.training.train_rflow
     """
-    config = MaisiTrainingConfig()
+    config = TrainingConfig()
 
     train(config)
 

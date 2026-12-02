@@ -2,7 +2,7 @@ import glob
 import logging
 from pathlib import Path
 
-from src.pipeline.config import MaisiTestingConfig
+from src.pipeline.config import TestingConfig
 from src.pipeline.evaluation.dose_metrics import (
     evaluate_base_dose_smoke_test,
     evaluate_original_anatomy_comparison,
@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 
 def evaluate_doses(
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     warped_mask_cache: WarpedStructureMaskCache | None = None,
 ) -> None:
     """
@@ -36,7 +36,7 @@ def evaluate_doses(
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing workflow flags, dose directories,
         metric settings, structure labels, and output paths.
 
@@ -243,7 +243,7 @@ def collect_generated_cts(generated_ct_dir: Path) -> dict[str, list[Path]]:
 
 
 def evaluate_generated_cts(
-    config: MaisiTestingConfig,
+    config: TestingConfig,
 ) -> None:
     """
     Run full CT generation evaluation.
@@ -261,7 +261,7 @@ def evaluate_generated_cts(
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration object containing evaluation settings.
 
     Raises

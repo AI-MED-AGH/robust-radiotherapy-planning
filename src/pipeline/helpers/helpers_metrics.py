@@ -5,7 +5,7 @@ from typing import Protocol, cast
 import numpy as np
 import torch
 
-from src.pipeline.config import MaisiTestingConfig
+from src.pipeline.config import TestingConfig
 from src.pipeline.helpers.helpers_general import load_hu_tensor
 
 logger = logging.getLogger(__name__)
@@ -37,7 +37,7 @@ class LPIPSModel(Protocol):
         ...
 
 
-def build_lpips_model(config: MaisiTestingConfig) -> LPIPSModel | None:
+def build_lpips_model(config: TestingConfig) -> LPIPSModel | None:
     """
     Build the LPIPS model requested by the pipeline configuration.
 
@@ -49,7 +49,7 @@ def build_lpips_model(config: MaisiTestingConfig) -> LPIPSModel | None:
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing LPIPS settings, including
         ``use_lpips``, ``lpips_net``, and ``device``.
 
@@ -206,7 +206,7 @@ def validate_3d_pair(pred: torch.Tensor, ref: torch.Tensor) -> None:
 
 def cache_patient_cts(
     paths: list[Path],
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     device: torch.device,
 ) -> dict[Path, torch.Tensor]:
     """
@@ -217,7 +217,7 @@ def cache_patient_cts(
     paths : list[Path]
         CT tensor paths for a single patient.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing CT intensity range settings.
 
     device : torch.device

@@ -15,9 +15,11 @@ Keep in mind that the training scripts (`train_vae.py` and `train_rflow.py`) wil
 
 ## Description of Scripts
 
-The `src/training` directory contains these scripts which should be run in this order:
+### Image-Flow Training
 
-1. Data preparation script (`prepare_data.py`) - processes CT scans from NIfTI format to VAE training ready .pt files. Can be run through this command (from project root):
+The `src/training` directory contains these scripts which should be run in this order for an end-to-end Image-Flow training pipeline:
+
+1. Data preparation script (`prepare_data.py`) - processes CT scans from NIfTI format to training ready .pt files. Can be run through this command (from project root):
 ```
 python -m src.training.prepare_data
 ```
@@ -38,6 +40,25 @@ PYTHONPATH=$(pwd) torchrun --nproc_per_node=8 src/training/train_rflow.py
 ```
 
 **IMPORTANT**: The Rectified Flow training pipeline does not perform any kind of early stopping or validation loss calculation. Instead weights are periodically saved. The best model was picked manually, but it ended up being the fully trained model (final epoch).
+
+### PCA Training
+
+The `src/training` directory contains these scripts which should be run in this order for an end-to-end PCA training pipeline:
+
+1. Data preparation script (`prepare_data.py`) - processes CT scans from NIfTI format to training ready .pt files. Can be run through this command (from project root):
+```
+python -m src.training.prepare_data
+```
+
+2. DVF preparation script (`prepare_dvfs.py`) - calculates the atlas CT along with DVFs needed for training (Inter-Patient DVFs and Intra-Patient DVFs). This runs on CPU (make sure to have 256 GB of RAM):
+```
+python -m src.training.prepare_dvfs
+```
+
+3. PCA training script (`train_pca.py`) - trains the PCA model for CT generation incrementally. This was run on CPU, but it supports GPU acceleration for warping (make sure to have 256 GB of RAM):
+```
+python -m src.training.train_pca
+```
 
 ## Logging
 

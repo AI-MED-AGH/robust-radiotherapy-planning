@@ -1,27 +1,25 @@
-"""Write tensor snapshots in PyTorch's native .pt archive format."""
-
 import copy
-import pickle
 from pathlib import Path
-from typing import IO, Any
+from typing import Any
 
 import torch
-from torch.serialization import DEFAULT_PROTOCOL, _open_zipfile_writer, _save
 
 
-def _snapshot(value: Any) -> Any:
+def _snapshot(
+    value: torch.Tensor | dict[str, Any] | list[Any] | tuple[Any, ...],
+) -> torch.Tensor | dict[str, Any] | list[Any] | tuple[Any, ...]:
     """
-    Recursively copy tensors to independent CPU storage for serialization.
+    Recursively copy tensors to independent CPU storage.
 
     Parameters
     ----------
-    value : Any
-        A tensor or checkpoint payload. Traversal follows dictionary values,
+    value : torch.Tensor | dict[str, Any] | list[Any] | tuple[Any]
+        A tensor or checkpoint. Traversal follows dictionary values,
         list elements, and tuple elements.
 
     Returns
     -------
-    Any
+    torch.Tensor | dict[str, Any] | list[Any] | tuple[Any]
         A snapshot with each tensor replaced by its detached CPU clone.
         Dictionaries retain their keys and shallow-copied attributes, including
         model state dictionary metadata. Lists and tuples are rebuilt, and
@@ -46,7 +44,7 @@ def _snapshot(value: Any) -> Any:
     return value
 
 
-def save_pt(value: Any, destination: str | Path | IO[bytes]) -> None:
+def save_pt(value: Any, destination: str | Path) -> None:
     """
     Write a tensor or checkpoint to a native archive readable by `torch.load`.
 
@@ -59,20 +57,14 @@ def save_pt(value: Any, destination: str | Path | IO[bytes]) -> None:
     Parameters
     ----------
     value : Any
-        A serializable payload, such as a CT tensor or a training checkpoint.
-        Tensor values nested in dictionaries, lists, and tuples are saved as
-        detached CPU clones.
+        A tensor or checkpoint. Traversal follows dictionary values,
+        list elements, and tuple elements.
 
-    destination : str | Path | IO[bytes]
-        Output file path (conventionally ending in `.pt`) or a writable binary
-        stream. For a path, the parent directory must already exist and an
-        existing file is overwritten.
+    destination : str | Path
+        Output file path (conventionally ending in `.pt`).
+        For a path, the parent directory must already exist and and the existing file is overwritten.
     """
 
     snapshot = _snapshot(value)
-    # Keep PyTorch's private native archive API isolated here
-    if isinstance(destination, Path):
-        destination = str(destination)
 
-    with _open_zipfile_writer(destination) as archive:
-        _save(snapshot, archive, pickle, DEFAULT_PROTOCOL, False)  # type: ignore[no-untyped-call]
+    torch.save(snapshot, destination)

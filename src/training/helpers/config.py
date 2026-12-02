@@ -7,9 +7,9 @@ from typing import Any
 
 
 @dataclass
-class MaisiTrainingConfig:
+class TrainingConfig:
     """
-    Store configuration and architectural parameters for the MAISI CT training pipeline.
+    Store configuration and architectural parameters for the CT training pipeline.
 
     This class maintains, normalizes, and validates spatial, intensity, hyperparameter,
     and filesystem structural requirements for both VAE and U-Net optimization tasks.
@@ -29,12 +29,18 @@ class MaisiTrainingConfig:
     - MAISI model weights are stored in (the resulting ones and the ones used for warm starting):
         RESULTS/weights/
 
-    Pipeline stages
+    DL Pipeline stages
     ---------------
     1. Prepare CT data for training by convering it to .pt format (`prepare_data.py`).
     2. Train the VAE (`train_vae.py`).
     3. Encode CTs into the latent space using the VAE (`encode_data.py`).
     4. Train the Rectified Flow U-Net (`train_rflow.py`).
+
+    PCA Pipeline stages
+    ---------------
+    1. Prepare CT data for training by convering it to .pt format (`prepare_data.py`).
+    2. Fit DVFs for training CTs (`prepare_dvfs.py`).
+    3. Fit the global PCA model (`train_pca.py`).
 
     Parameters
     ----------
@@ -58,6 +64,15 @@ class MaisiTrainingConfig:
 
     latent_ct_dir_val : Path
         Directory where compressed validation latent arrays (.pt) are stored or generated.
+
+    dvf_dir_train : Path
+        Directory where fitted DVFs are saved.
+
+    pca_model_dir : Path
+        Directory where the PCA model is saved.
+
+    atlas_ct_path : Path
+        Output destination for the atlas CT (average planning CT).
 
     rflow_weight_path : Path
         Output destination for Rectified Flow weights saved throughout training.
@@ -202,10 +217,15 @@ class MaisiTrainingConfig:
     data_max: int = 1500
 
     # Directories for outputs
-    processed_ct_dir_train: Path = Path("RESULTS/MAISI_TRAINING/processed_ct/train")
-    processed_ct_dir_val: Path = Path("RESULTS/MAISI_TRAINING/processed_ct/val")
-    latent_ct_dir_train: Path = Path("RESULTS/MAISI_TRAINING/latents/train")
-    latent_ct_dir_val: Path = Path("RESULTS/MAISI_TRAINING/latents/val")
+    processed_ct_dir_train: Path = Path("RESULTS/TRAINING/processed_ct/train")
+    processed_ct_dir_val: Path = Path("RESULTS/TRAINING/processed_ct/val")
+    latent_ct_dir_train: Path = Path("RESULTS/TRAINING/latents/train")
+    latent_ct_dir_val: Path = Path("RESULTS/TRAINING/latents/val")
+    dvf_dir_train: Path = Path("RESULTS/TRAINING/dvfs/train")
+    pca_model_dir: Path = Path("RESULTS/TRAINING/pca")
+
+    # Where to save the atlas CT
+    atlas_ct_path: Path = Path("RESULTS/TRAINING/pca/atlas.pt")
 
     # Model weights
     rflow_weight_path: Path = Path("RESULTS/weights/diff_unet_3d_rflow-ct.pt")
@@ -213,7 +233,7 @@ class MaisiTrainingConfig:
     # Latent sampling config
     latent_scale: float = 1.949401
 
-    # MAISI-specific config
+    # Spacing config
     spacing: tuple[float, float, float] = (1.171875, 1.171875, 3.0)
 
     # Custom sliding-window inference
@@ -299,28 +319,7 @@ class MaisiTrainingConfig:
         self._set_default_scheduler_config()
 
         self._create_output_dirs()
-        self._validate_paths()
         self._validate_settings()
-
-    def _validate_paths(self) -> None:
-        """
-        Validate the presence of required input files.
-
-        Raises
-        ------
-        FileNotFoundError
-            If CT data, data split JSON, weights directory, VAE weights,
-            or rectified flow weights do not exist.
-        """
-
-        if not self.data_dict_path.is_file():
-            raise FileNotFoundError(f"The required dataset dictionary file was not found at: {self.data_dict_path}")
-
-        if not self.rflow_foundation_weights.is_file():
-            raise FileNotFoundError(
-                f"The foundational pre-trained model weights checkpoint file "
-                f"was not found at: {self.rflow_foundation_weights}"
-            )
 
     def _validate_settings(self) -> None:
         """
@@ -425,6 +424,8 @@ class MaisiTrainingConfig:
         self.processed_ct_dir_val.mkdir(parents=True, exist_ok=True)
         self.latent_ct_dir_train.mkdir(parents=True, exist_ok=True)
         self.latent_ct_dir_val.mkdir(parents=True, exist_ok=True)
+        self.dvf_dir_train.mkdir(parents=True, exist_ok=True)
+        self.pca_model_dir.mkdir(parents=True, exist_ok=True)
         self.rflow_weights_path.mkdir(parents=True, exist_ok=True)
         self.vae_checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
 

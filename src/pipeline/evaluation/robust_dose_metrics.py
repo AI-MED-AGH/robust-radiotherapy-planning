@@ -9,12 +9,12 @@ import numpy as np
 import pandas as pd
 import torch
 
-from src.pipeline.config import MaisiTestingConfig
+from src.pipeline.config import TestingConfig
 from src.pipeline.evaluation.dose_metrics import _clinical_metric_values, dose_volume_histogram
 from src.pipeline.planning.geometry import canonical_image, labels_on_grid, load_ct
 
 
-def evaluate_robust_doses(config: MaisiTestingConfig) -> None:
+def evaluate_robust_doses(config: TestingConfig) -> None:
     """
     Evaluate recalculated OpenTPS plans on real CTs and compare scenario sets.
 
@@ -24,7 +24,7 @@ def evaluate_robust_doses(config: MaisiTestingConfig) -> None:
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration supplying the robust-dose manifest directory,
         output metrics directory, structure labels, Dx volume percentages,
         Vx dose thresholds and DVH dose-bin width.

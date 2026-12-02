@@ -7,7 +7,7 @@ import pandas as pd
 import torch
 from monai.metrics import compute_hausdorff_distance  # type: ignore[attr-defined]
 
-from src.pipeline.config import MaisiTestingConfig
+from src.pipeline.config import TestingConfig
 from src.pipeline.helpers.helpers_general import clean_pipeline_memory, is_planning_ct_path, run_evaluation_tasks
 from src.pipeline.helpers.helpers_registration import (
     PatientContext,
@@ -111,7 +111,7 @@ def hausdorff_distance(
 def calculate_structure_similarity_metrics(
     generated: dict[str, list[Path]],
     originals: dict[str, list[Path]],
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     warped_mask_cache: WarpedStructureMaskCache | None = None,
 ) -> WarpedStructureMaskCache:
     """
@@ -143,7 +143,7 @@ def calculate_structure_similarity_metrics(
         should contain the planning CT and one or more non-planning reference
         CTs.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing structure labels, spacing,
         registration settings, and output paths.
 
@@ -243,7 +243,7 @@ def calculate_structure_similarity_metrics(
         gen_path: Path,
         patient_id: str,
         planning_ct: torch.Tensor,
-        config: MaisiTestingConfig,
+        config: TestingConfig,
     ) -> StructureRegistrationResult:
         # Only completed writes are indexed; no disk lookup is needed here
         if gen_path in warped_mask_cache:

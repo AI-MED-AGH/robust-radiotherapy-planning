@@ -146,7 +146,7 @@ def load_ct(path: Path) -> Any:
 
 def pipeline_grid(planning_image: Any, shape: tuple[int, int, int]) -> Any:
     """
-    Reconstruct the world affine of MAISI's padded and centre-cropped tensor.
+    Reconstruct the world affine of the padded and centre-cropped tensor.
 
     The offset follows symmetric spatial padding and centre cropping, including
     their integer rounding for odd sizes. Voxel spacing and axis directions

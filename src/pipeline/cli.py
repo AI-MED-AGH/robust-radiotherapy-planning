@@ -1,18 +1,18 @@
 import argparse
 from pathlib import Path
 
-from src.pipeline.config import MaisiTestingConfig
+from src.pipeline.config import TestingConfig
 from src.pipeline.data.prepare_test_data import prepare_test_data
 from src.pipeline.evaluation.metrics import evaluate_doses, evaluate_generated_cts
-from src.pipeline.inference.encode_latents import encode_latents
-from src.pipeline.inference.run_generation import generate_ct_variants
+from src.pipeline.inference.encode_data import encode_data
+from src.pipeline.inference.run_generation import run_generation
 from src.pipeline.planning.robust_doses import generate_robust_doses
 from src.pipeline.stages import PIPELINE_STAGES, PipelineStage
 
 
 def parse_args() -> argparse.Namespace:
     """
-    Parse command-line arguments for the MAISI testing pipeline.
+    Parse command-line arguments for the testing pipeline.
 
     The CLI supports running individual pipeline stages or the complete
     pipeline.
@@ -31,6 +31,7 @@ def parse_args() -> argparse.Namespace:
     args : argparse.Namespace
         Parsed command-line arguments containing:
         - stage
+        - model_type
         - device
         - cts_per_patient
         - steps
@@ -47,6 +48,7 @@ def parse_args() -> argparse.Namespace:
         - dose_dx_volume_percents
         - dose_vx_thresholds
         - generated_ct_dir
+        - atlas_dvf_dir
         - predicted_dose_dir
         - warped_structure_cache_dir
         - dose_root
@@ -54,12 +56,19 @@ def parse_args() -> argparse.Namespace:
         - metrics_dir
     """
 
-    parser = argparse.ArgumentParser(description="Run MAISI-based CT generation testing pipeline.")
+    parser = argparse.ArgumentParser(description="Run CT generation testing pipeline.")
 
     parser.add_argument(
         "stage",
         choices=PIPELINE_STAGES,
         help=f"Pipeline stage to run: {', '.join(PIPELINE_STAGES)}",
+    )
+
+    parser.add_argument(
+        "--model-type",
+        type=str,
+        default="image_flow",
+        help="Generative model mode used during encoding and generation",
     )
 
     parser.add_argument(
@@ -154,6 +163,13 @@ def parse_args() -> argparse.Namespace:
     )
 
     parser.add_argument(
+        "--atlas-dvf-dir",
+        type=Path,
+        default=None,
+        help="Optional override for atlas DVF directory",
+    )
+
+    parser.add_argument(
         "--predicted-dose-dir",
         type=Path,
         default=None,
@@ -244,13 +260,13 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def build_config(args: argparse.Namespace) -> MaisiTestingConfig:
+def build_config(args: argparse.Namespace) -> TestingConfig:
     """
-    Build a MAISI testing configuration from parsed CLI arguments.
+    Build a testing configuration from parsed CLI arguments.
 
-    This function converts command-line arguments into a `MaisiTestingConfig`
+    This function converts command-line arguments into a `TestingConfig`
     object. Runtime options are passed directly to the constructor. Optional
-    path flags are collected in ``path_overrides`` and applied during config
+    path flags are collected in `path_overrides` and applied during config
     initialization, before input validation and output directory creation.
 
     Parameters
@@ -260,21 +276,24 @@ def build_config(args: argparse.Namespace) -> MaisiTestingConfig:
 
     Returns
     -------
-    config : MaisiTestingConfig
-        Configuration object used by the MAISI testing pipeline.
+    config : TestingConfig
+        Configuration object used by the testing pipeline.
 
     Raises
     ------
     AttributeError
         If required CLI arguments are missing from `args`.
+
     FileNotFoundError
         If inputs required by the selected stage are missing.
+
     ValueError
         If configuration settings or required intermediate inputs are invalid.
     """
 
     config_kwargs = {
         "stage": args.stage,
+        "model_type": args.model_type,
         "validate_paths": not args.no_validate_paths,
         "cts_per_patient": args.cts_per_patient,
         "steps": args.steps,
@@ -306,6 +325,7 @@ def build_config(args: argparse.Namespace) -> MaisiTestingConfig:
     for attribute in (
         "opentps_config_path",
         "generated_ct_dir",
+        "atlas-dvf-dir",
         "predicted_dose_dir",
         "warped_structure_cache_dir",
         "dose_root",
@@ -321,17 +341,17 @@ def build_config(args: argparse.Namespace) -> MaisiTestingConfig:
         if path is not None:
             path_overrides[attribute] = path
 
-    config = MaisiTestingConfig(path_overrides=path_overrides, **config_kwargs)
+    config = TestingConfig(path_overrides=path_overrides, **config_kwargs)
 
     return config
 
 
 def run_stage(
     stage: PipelineStage,
-    config: MaisiTestingConfig,
+    config: TestingConfig,
 ) -> None:
     """
-    Run one selected MAISI testing pipeline stage.
+    Run one selected testing pipeline stage.
 
     Preparation and inference replace their own outputs. Evaluation stages
     stage CSV files before publishing them, preserving previous results if
@@ -352,7 +372,7 @@ def run_stage(
     stage : PipelineStage
         Pipeline stage to run.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration object.
 
     Raises
@@ -365,10 +385,10 @@ def run_stage(
         prepare_test_data(config)
 
     elif stage == "encode":
-        encode_latents(config)
+        encode_data(config)
 
     elif stage == "generate":
-        generate_ct_variants(config)
+        run_generation(config)
 
     elif stage == "evaluate":
         if config.generate_robust_doses:
@@ -386,8 +406,8 @@ def run_stage(
 
     elif stage == "all":
         prepare_test_data(config)
-        encode_latents(config)
-        generate_ct_variants(config)
+        encode_data(config)
+        run_generation(config)
         generate_robust_doses(config)
         evaluate_generated_cts(config)
 
@@ -397,7 +417,7 @@ def run_stage(
 
 def main() -> None:
     """
-    Run the MAISI testing pipeline CLI.
+    Run the testing pipeline CLI.
 
     This function:
     - parses command-line arguments

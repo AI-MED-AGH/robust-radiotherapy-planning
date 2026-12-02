@@ -17,7 +17,7 @@ from monai.transforms import (  # type: ignore[attr-defined]
     SpatialPadd,
 )
 
-from src.pipeline.config import MaisiTestingConfig
+from src.pipeline.config import TestingConfig
 from src.pipeline.helpers.helpers_general import extract_patient_id, load_hu_tensor
 from src.pipeline.helpers.helpers_metrics import as_metric_tensor, resolve_metric_device
 from src.tensor_io import save_pt
@@ -28,7 +28,7 @@ WarpedStructureMaskCache = dict[Path, Path]
 
 
 def save_warped_structure_masks(
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     generated_ct_path: Path,
     masks: dict[int, torch.Tensor],
     cache: WarpedStructureMaskCache,
@@ -38,7 +38,7 @@ def save_warped_structure_masks(
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration providing the cache directory and required labels.
 
     generated_ct_path : Path
@@ -64,13 +64,12 @@ def save_warped_structure_masks(
         raise ValueError(f"Cannot cache incomplete warped masks for {generated_ct_path}")
     cache_path = config.warped_structure_cache_dir / generated_ct_path.relative_to(config.generated_ct_dir)
     cache_path.parent.mkdir(parents=True, exist_ok=True)
-    with cache_path.open("wb") as output:
-        save_pt({label: masks[label].bool() for label in config.structure_labels}, output)
+    save_pt({label: masks[label].bool() for label in config.structure_labels}, cache_path)
     cache[generated_ct_path] = cache_path
 
 
 def load_warped_structure_masks(
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     generated_ct_path: Path,
     cache: WarpedStructureMaskCache,
 ) -> dict[int, torch.Tensor] | None:
@@ -79,7 +78,7 @@ def load_warped_structure_masks(
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration providing the required structure labels.
 
     generated_ct_path : Path
@@ -202,7 +201,7 @@ class PatientContextManager:
     specs : dict[str, dict[str, Any]]
         Pre-validated specifications containing file paths keyed by patient ID.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing structure labels and registration settings.
 
     structure_transform : Any
@@ -215,7 +214,7 @@ class PatientContextManager:
     def __init__(
         self,
         specs: dict[str, dict[str, Any]],
-        config: MaisiTestingConfig,
+        config: TestingConfig,
         structure_transform: Any,
         cpu_device: torch.device,
     ) -> None:
@@ -285,7 +284,7 @@ class PatientContextManager:
             del self._cache[pid]
 
 
-def get_structure_label_transform(config: MaisiTestingConfig) -> Compose:
+def get_structure_label_transform(config: TestingConfig) -> Compose:
     """
     Create the preprocessing transform for structure label maps.
 
@@ -296,7 +295,7 @@ def get_structure_label_transform(config: MaisiTestingConfig) -> Compose:
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing target image size.
 
     Returns
@@ -432,7 +431,7 @@ def as_binary_mask_pair(
     return pred_t, ref_t
 
 
-def structure_path_for_ct(ct_path: Path, config: MaisiTestingConfig) -> Path:
+def structure_path_for_ct(ct_path: Path, config: TestingConfig) -> Path:
     """
     Resolve the original structure label-map path for a processed CT tensor.
 
@@ -447,7 +446,7 @@ def structure_path_for_ct(ct_path: Path, config: MaisiTestingConfig) -> Path:
         Processed CT tensor path, for example
         ``Patient_01_fraction_2_.pt``.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing ``structures_root``.
 
     Returns
@@ -461,7 +460,7 @@ def structure_path_for_ct(ct_path: Path, config: MaisiTestingConfig) -> Path:
     return config.structures_root / patient_id / structure_name
 
 
-def _tensor_to_sitk_image(tensor: torch.Tensor, config: MaisiTestingConfig, pixel_id: int) -> sitk.Image:
+def _tensor_to_sitk_image(tensor: torch.Tensor, config: TestingConfig, pixel_id: int) -> sitk.Image:
     """
     Convert a pipeline tensor to a SimpleITK image.
 
@@ -476,7 +475,7 @@ def _tensor_to_sitk_image(tensor: torch.Tensor, config: MaisiTestingConfig, pixe
     tensor : torch.Tensor
         Pipeline image or mask tensor with shape ``[H, W, D]``.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing voxel spacing.
 
     pixel_id : int
@@ -671,7 +670,7 @@ def _multiscale_demons(
 def register_planning_ct_to_generated_ct(
     planning_ct: torch.Tensor,
     generated_ct: torch.Tensor,
-    config: MaisiTestingConfig,
+    config: TestingConfig,
 ) -> Any:
     """
     Register a planning CT to a generated CT.
@@ -690,7 +689,7 @@ def register_planning_ct_to_generated_ct(
     generated_ct : torch.Tensor
         Generated CT in HU-like units.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing spacing and demons-registration
         settings.
 
@@ -734,7 +733,7 @@ def warp_planning_mask_to_generated_ct(
     planning_mask: torch.Tensor,
     generated_ct: torch.Tensor,
     transform: Any,
-    config: MaisiTestingConfig,
+    config: TestingConfig,
 ) -> torch.Tensor:
     """
     Warp a planning structure mask into generated CT space.
@@ -755,7 +754,7 @@ def warp_planning_mask_to_generated_ct(
         SimpleITK transform mapping generated/fixed-grid points into
         planning/moving mask space.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing spacing and image-grid settings.
 
     Returns
@@ -784,7 +783,7 @@ def calculate_structure_registration_result(
     gen_path: Path,
     patient_id: str,
     planning_ct: torch.Tensor,
-    config: MaisiTestingConfig,
+    config: TestingConfig,
 ) -> StructureRegistrationResult:
     """
     Load one generated CT and calculate its planning-to-generated transform.
@@ -805,7 +804,7 @@ def calculate_structure_registration_result(
     planning_ct : torch.Tensor
         Planning CT tensor in HU-like units on CPU.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing CT intensity range, spacing, and
         demons-registration settings.
 

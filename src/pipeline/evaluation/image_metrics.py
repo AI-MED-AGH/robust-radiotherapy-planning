@@ -10,7 +10,7 @@ import torch.nn.functional as F
 from monai.metrics.regression import SSIMMetric
 from tqdm import tqdm
 
-from src.pipeline.config import MaisiTestingConfig
+from src.pipeline.config import TestingConfig
 from src.pipeline.helpers.helpers_general import exclude_planning_cts
 from src.pipeline.helpers.helpers_metrics import (
     LPIPSModel,
@@ -410,7 +410,7 @@ def lpips_3d(
 def calculate_similarity_metrics(
     generated: dict[str, list[Path]],
     originals: dict[str, list[Path]],
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     lpips_model: LPIPSModel | None = None,
 ) -> None:
     """
@@ -442,7 +442,7 @@ def calculate_similarity_metrics(
         Original/reference CT tensor paths grouped by patient ID. Planning CTs
         are excluded before generated-vs-real comparisons are calculated.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration object containing evaluation settings and directory paths.
 
     lpips_model : LPIPSModel | None, optional
@@ -547,7 +547,7 @@ def calculate_similarity_metrics(
 
 def calculate_pairwise_variety_metrics(
     ct_groups: dict[str, list[Path]],
-    config: MaisiTestingConfig,
+    config: TestingConfig,
     lpips_model: LPIPSModel | None = None,
 ) -> None:
     """
@@ -568,7 +568,7 @@ def calculate_pairwise_variety_metrics(
     ct_groups : dict[str, list[Path]]
         Dictionary mapping patient IDs to CT tensor paths.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration object containing evaluation settings.
 
     lpips_model : LPIPSModel | None, optional

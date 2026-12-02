@@ -18,7 +18,7 @@ from monai.transforms import (  # type: ignore[attr-defined]
     SpatialPadd,
 )
 
-from src.pipeline.config import MaisiTestingConfig
+from src.pipeline.config import TestingConfig
 from src.pipeline.helpers.helpers_general import (
     extract_patient_id,
     is_planning_ct_path,
@@ -125,7 +125,7 @@ def normalised_image_key(path: Path) -> str:
     return path.stem
 
 
-def _structure_path_for_dose(dose_path: Path, config: MaisiTestingConfig) -> Path:
+def _structure_path_for_dose(dose_path: Path, config: TestingConfig) -> Path:
     """
     Resolve the structure label map corresponding to a dose file.
 
@@ -134,7 +134,7 @@ def _structure_path_for_dose(dose_path: Path, config: MaisiTestingConfig) -> Pat
     dose_path : Path
         Dose file whose patient and fraction identify the structure label map.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing `structures_root`.
 
     Returns
@@ -149,7 +149,7 @@ def _structure_path_for_dose(dose_path: Path, config: MaisiTestingConfig) -> Pat
     return config.structures_root / patient_id / f"{normalised_image_key(dose_path)}.nii.gz"
 
 
-def get_dose_transform(config: MaisiTestingConfig) -> Compose:
+def get_dose_transform(config: TestingConfig) -> Compose:
     """
     Create the geometric preprocessing transform for NIfTI dose maps.
 
@@ -159,7 +159,7 @@ def get_dose_transform(config: MaisiTestingConfig) -> Compose:
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing `target_image_size`.
 
     Returns
@@ -317,13 +317,13 @@ def metric_row(
     }
 
 
-def generated_ct_lookup(config: MaisiTestingConfig) -> dict[str, Path]:
+def generated_ct_lookup(config: TestingConfig) -> dict[str, Path]:
     """
     Build a lookup for generated CT tensors keyed like predicted dose files.
 
     Parameters
     ----------
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing `generated_ct_dir`.
 
     Returns
@@ -344,7 +344,7 @@ def generated_ct_lookup(config: MaisiTestingConfig) -> dict[str, Path]:
     }
 
 
-def _planning_ct_path_for_patient(patient_id: str, config: MaisiTestingConfig) -> Path | None:
+def _planning_ct_path_for_patient(patient_id: str, config: TestingConfig) -> Path | None:
     """
     Resolve the processed planning CT tensor for a patient.
 
@@ -353,7 +353,7 @@ def _planning_ct_path_for_patient(patient_id: str, config: MaisiTestingConfig) -
     patient_id : str
         Patient identifier.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing `processed_ct_dir`.
 
     Returns
@@ -521,7 +521,7 @@ def contains_dose_files(directory: Path) -> bool:
 def planning_masks_for_dose(
     dose_path: Path,
     structure_transform: Compose,
-    config: MaisiTestingConfig,
+    config: TestingConfig,
 ) -> dict[int, torch.Tensor] | None:
     """
     Load configured fraction-1 structure masks for a dose file.
@@ -534,7 +534,7 @@ def planning_masks_for_dose(
     structure_transform : Compose
         Label-preserving preprocessing transform applied to the structure map.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration containing the structures root and evaluated labels.
 
     Returns
@@ -554,7 +554,7 @@ def planning_masks_for_dose(
     return {label: label_to_binary_mask(label_map, label) for label in config.structure_labels}
 
 
-def write_scenario_outputs(rows: list[dict[str, Any]], config: MaisiTestingConfig, stem: str) -> None:
+def write_scenario_outputs(rows: list[dict[str, Any]], config: TestingConfig, stem: str) -> None:
     """
     Write detailed scenario metrics and their across-scenario summary.
 
@@ -563,7 +563,7 @@ def write_scenario_outputs(rows: list[dict[str, Any]], config: MaisiTestingConfi
     rows : list[dict[str, Any]]
         Long-form scenario metric records.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration containing the metrics output directory.
 
     stem : str
@@ -600,7 +600,7 @@ def write_scenario_outputs(rows: list[dict[str, Any]], config: MaisiTestingConfi
     summary.to_csv(config.metrics_dir / f"{stem}_summary.csv", index=False)
 
 
-def write_smoke_test_outputs(rows: list[dict[str, Any]], config: MaisiTestingConfig) -> None:
+def write_smoke_test_outputs(rows: list[dict[str, Any]], config: TestingConfig) -> None:
     """
     Write base-dose comparisons against original-anatomy metric values.
 
@@ -609,7 +609,7 @@ def write_smoke_test_outputs(rows: list[dict[str, Any]], config: MaisiTestingCon
     rows : list[dict[str, Any]]
         Long-form original- and generated-anatomy metric records.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Configuration containing the metrics output directory.
 
     Returns
@@ -724,7 +724,7 @@ def warp_planning_masks_for_predicted_dose(
     planning_ct_cache: dict[str, torch.Tensor],
     planning_label_map_cache: dict[str, torch.Tensor],
     generated_mask_cache: WarpedStructureMaskCache,
-    config: MaisiTestingConfig,
+    config: TestingConfig,
 ) -> tuple[dict[int, torch.Tensor] | None, str, str | None, str | None]:
     """
     Warp planning structures into generated-dose space when possible.
@@ -761,7 +761,7 @@ def warp_planning_masks_for_predicted_dose(
     generated_mask_cache : WarpedStructureMaskCache
         Current run's index of generated CT paths to mask files on disk.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing CT, structure, and registration
         settings.
 
@@ -879,7 +879,7 @@ def load_dose_comparison_data(
     planning_ct_cache: dict[str, torch.Tensor],
     planning_label_map_cache: dict[str, torch.Tensor],
     generated_mask_cache: WarpedStructureMaskCache,
-    config: MaisiTestingConfig,
+    config: TestingConfig,
 ) -> DoseComparisonData:
     """
     Load CPU data for one dose comparison and reuse patient-level caches.
@@ -928,7 +928,7 @@ def load_dose_comparison_data(
     generated_mask_cache : WarpedStructureMaskCache
         Current run's index of generated CT paths to mask files on disk.
 
-    config : MaisiTestingConfig
+    config : TestingConfig
         Pipeline configuration containing paths and preprocessing settings.
 
     Returns

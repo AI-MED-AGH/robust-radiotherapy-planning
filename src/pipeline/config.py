@@ -3,19 +3,25 @@
 
 from dataclasses import InitVar, dataclass, field
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 import torch
 
 from src.pipeline.stages import PIPELINE_STAGES, PipelineStage
 
+ModelType = Literal["image_flow", "pca"]
+
+MODEL_TYPE = get_args(ModelType)
+
 
 @dataclass
-class MaisiTestingConfig:
+class TestingConfig:
     """
-    Store configuration for the MAISI CT image-to-image testing pipeline.
+    Store configuration for the CT image-to-image testing pipeline.
 
-    This configuration is intended for testing and inference only.
+    This configuration is intended for testing and inference only and supports
+    both MAISI flow-based image generation (`"image_flow"`) and
+    Atlas-space PCA DVF-based generation (`"pca"`).
 
     Assumptions
     -----------
@@ -27,20 +33,18 @@ class MaisiTestingConfig:
         Patient_<id>_fraction_2_.nii.gz
         ...
     - Fraction 1 is treated as the planning CT (conditioning CT).
-    - The pipeline preprocesses CTs, encodes them into latent
-    representations, generates synthetic CT variants using MAISI,
-    decodes generated latents back into image space, and evaluates
-    the generated outputs.
-    - MAISI model weights are stored in:
+    - The pipeline preprocesses CTs, encodes them into latent representations
+      (MAISI) or Planning-to-Atlas DVFs (PCA), generates synthetic CT variants,
+      and evaluates the generated outputs.
+    - Model weights and PCA artifacts are by default stored in:
         src/pipeline/weights/
 
     Pipeline stages
     ---------------
-    1. Prepare CT data for MAISI inference.
-    2. Encode CTs into latent space using the VAE.
-    3. Generate latent representations using the rectified flow model.
-    4. Decode generated latents into CT images.
-    5. Save generated outputs and evaluation metrics.
+    1. Prepare CT data for inference.
+    2. Encode CTs into latent space (MAISI) or Planning-to-Atlas DVFs (PCA).
+    3. Generate synthetic CT variants via rectified flow or PCA DVF sampling.
+    4. Save generated outputs and evaluation metrics.
 
     Parameters
     ----------
@@ -59,8 +63,11 @@ class MaisiTestingConfig:
         Validation fold index used when selecting validation patients from
         the dataset split JSON.
 
+    model_type : Literal["image_flow", "pca"]
+        Generative model mode used during encoding and generation.
+
     weights_dir : Path
-        Directory containing MAISI model weights.
+        Directory containing MAISI model weights and PCA artifacts.
 
     cts_per_patient : int
         Number of synthetic CTs generated per patient.
@@ -75,7 +82,7 @@ class MaisiTestingConfig:
         Device used for model inference ("cuda" or "cpu").
 
     spacing : tuple[float, float, float]
-        Target voxel spacing used during preprocessing.
+        Target voxel spacing used during preprocessing and DVF registration.
 
     data_min : float
         Minimum CT intensity value used for normalization and clipping.
@@ -190,7 +197,7 @@ class MaisiTestingConfig:
     validate_paths : bool
         Whether filesystem paths should be validated during initialization.
 
-    stage : str
+    stage : Literal["prepare", "encode", "generate", "evaluate", "dose-generate", "dose-evaluate", "all"]
         Stage whose inputs are validated. Defaults to evaluation for notebook
         callers; the CLI supplies its selected stage explicitly.
 
@@ -223,6 +230,9 @@ class MaisiTestingConfig:
     latent_ct_dir : Path
         Directory containing encoded latent representations.
 
+    atlas_dvf_dir : Path
+        Directory containing encoded Planning-to-Atlas DVFs for PCA generation.
+
     generated_ct_dir : Path
         Directory containing generated CT images.
 
@@ -247,6 +257,10 @@ class MaisiTestingConfig:
 
     rflow_weight_path : Path
         Path to the MAISI rectified flow checkpoint.
+
+    pca_model_dir : Path
+        Directory containing the trained PCA model (`meta_and_mean.pt`,
+        `components/`, and `atlas.pt`).
 
     Raises
     ------
@@ -277,12 +291,13 @@ class MaisiTestingConfig:
     opentps_config_path: Path = field(init=False)
 
     # Output paths
-    output_root: Path = Path("RESULTS/MAISI_TESTING")
+    output_root: Path = Path("RESULTS/TESTING")
     evaluation_split: Literal["test", "val"] = "test"
     validation_fold: int = 0
 
     processed_ct_dir: Path = field(init=False)
     latent_ct_dir: Path = field(init=False)
+    atlas_dvf_dir: Path = field(init=False)
     generated_ct_dir: Path = field(init=False)
     predicted_dose_dir: Path = field(init=False)
     robust_dose_dir: Path = field(init=False)
@@ -290,11 +305,13 @@ class MaisiTestingConfig:
     metrics_dir: Path = field(init=False)
     logs_dir: Path = field(init=False)
 
-    # Model weights
+    # Model selection & weights
+    model_type: ModelType = "image_flow"
     weights_dir: Path = Path("src/pipeline/weights")
 
     vae_weight_path: Path = field(init=False)
     rflow_weight_path: Path = field(init=False)
+    pca_model_dir: Path = field(init=False)
 
     # Inference config
     cts_per_patient: int = 1
@@ -302,7 +319,7 @@ class MaisiTestingConfig:
     latent_scale: float = 1.949401
     device: str = field(default_factory=lambda: "cuda" if torch.cuda.is_available() else "cpu")
 
-    # MAISI-specific config
+    # Spacing config
     spacing: tuple[float, float, float] = (1.171875, 1.171875, 3.0)
 
     # CT intensity normalization range
@@ -403,10 +420,11 @@ class MaisiTestingConfig:
         Assign derived path attributes from instance roots and explicit overrides.
 
         Derives CT, structure, dose, and split JSON paths from ``data_root``;
-        checkpoint paths from ``weights_dir``; and output paths from
-        ``output_root``. Processed CT, latent, generated CT, predicted dose,
-        and metrics directories also include
-        ``evaluation_split``. The logs directory is shared across splits.
+        checkpoint and PCA model paths from ``weights_dir``; and output paths
+        from ``output_root``. Processed CT, latent, atlas DVF, generated CT,
+        predicted dose, robust dose, warped structure cache, and metrics
+        directories also include ``evaluation_split``. The logs directory is
+        shared across splits.
 
         Parameters
         ----------
@@ -414,9 +432,10 @@ class MaisiTestingConfig:
             Optional mapping from derived attribute names to replacement paths.
             Supported keys are ``ct_root``, ``structures_root``, ``dose_root``,
             ``data_dict_path``, ``processed_ct_dir``, ``latent_ct_dir``,
-            ``generated_ct_dir``, ``predicted_dose_dir``,
-            ``warped_structure_cache_dir``, ``metrics_dir``, ``logs_dir``,
-            ``vae_weight_path``, ``rflow_weight_path``, and ``opentps_config_path``.
+            ``atlas_dvf_dir``, ``generated_ct_dir``, ``predicted_dose_dir``,
+            ``robust_dose_dir``, ``warped_structure_cache_dir``, ``metrics_dir``,
+            ``logs_dir``, ``vae_weight_path``, ``rflow_weight_path``,
+            ``pca_model_dir``, and ``opentps_config_path``.
             Values are assigned exactly as supplied, without adding a root
             or evaluation split. None or an empty mapping uses all defaults.
 
@@ -431,9 +450,9 @@ class MaisiTestingConfig:
         Called during initialization before input validation and output
         directory creation. The default OpenTPS path is configs/opentps.json. The
         path can be replaced through path_overrides. This
-        method does not create directories or validate the selected paths. Each call recalculates all
-        derived paths, replacing their previous values. Changing a root or
-        split afterward does not automatically recalculate derived paths.
+        method does not create directories or validate the selected paths. Each call
+        recalculates all derived paths, replacing their previous values. Changing
+        a root or split afterward does not automatically recalculate derived paths.
         """
 
         default_paths = {
@@ -444,12 +463,14 @@ class MaisiTestingConfig:
             "logs_dir": self.output_root / "logs",
             "vae_weight_path": self.weights_dir / "autoencoder.pt",
             "rflow_weight_path": self.weights_dir / "diff_unet.pt",
+            "pca_model_dir": self.weights_dir / "pca",
             "opentps_config_path": Path("configs/opentps.json"),
         }
 
         split_directories = {
             "processed_ct_dir": "processed_ct",
             "latent_ct_dir": "latents",
+            "atlas_dvf_dir": "atlas_dvf",
             "generated_ct_dir": "generated_ct",
             "predicted_dose_dir": "predicted_dose",
             "robust_dose_dir": "robust_dose",
@@ -473,9 +494,10 @@ class MaisiTestingConfig:
         Create the configured pipeline output directories and missing parents.
 
         Creates ``output_root``, ``processed_ct_dir``, ``latent_ct_dir``,
-        ``generated_ct_dir``, ``predicted_dose_dir``,
-        ``warped_structure_cache_dir``, ``metrics_dir``, and ``logs_dir``.
-        Uses the resolved instance paths, including explicit path overrides.
+        ``atlas_dvf_dir``, ``generated_ct_dir``, ``predicted_dose_dir``,
+        ``robust_dose_dir``, ``warped_structure_cache_dir``, ``metrics_dir``,
+        and ``logs_dir``. Uses the resolved instance paths, including explicit
+        path overrides.
 
         Raises
         ------
@@ -495,6 +517,7 @@ class MaisiTestingConfig:
         self.output_root.mkdir(parents=True, exist_ok=True)
         self.processed_ct_dir.mkdir(parents=True, exist_ok=True)
         self.latent_ct_dir.mkdir(parents=True, exist_ok=True)
+        self.atlas_dvf_dir.mkdir(parents=True, exist_ok=True)
         self.generated_ct_dir.mkdir(parents=True, exist_ok=True)
         self.predicted_dose_dir.mkdir(parents=True, exist_ok=True)
         self.robust_dose_dir.mkdir(parents=True, exist_ok=True)
@@ -504,27 +527,33 @@ class MaisiTestingConfig:
 
     def _validate_paths(self) -> None:
         """
-        Validate only inputs consumed by the configured stage.
+        Validate only inputs consumed by the configured stage and model type.
 
         Raises
         ------
         FileNotFoundError
-            If inputs or checkpoints required by the selected stage are missing.
+            If inputs or model artifacts required by the selected stage and
+            ``model_type`` are missing.
 
         ValueError
             If ``stage`` is not a supported pipeline stage.
 
         Notes
         -----
-        Preparation requires raw CT directories. Encoding requires the VAE
-        checkpoint; generation requires both VAE and rectified-flow checkpoints.
+        Preparation requires raw CT directories.
+        For ``model_type == "image_flow"``, encoding requires the
+        VAE checkpoint and generation requires both VAE and rectified-flow
+        checkpoints.
+        For ``model_type == "pca"``, encoding requires ``pca_model_dir`` and
+        ``atlas.pt``, while generation requires ``pca_model_dir``,
+        ``meta_and_mean.pt``, and ``components/``.
         Evaluation requires structures when structure or dose metrics are enabled.
         Dose metrics require a clinical dose root only when no robust-dose
         manifest exists and robust-dose generation is not requested.
-        ``all`` combines these
-        requirements. Preparation creates its split from CT paths, so an
-        existing split JSON or default weights directory is not required.
-        Intermediate files are checked separately before outputs are created.
+        ``all`` combines these requirements. Preparation creates its split from
+        CT paths, so an existing split JSON or default weights directory is not
+        required. Intermediate files are checked separately before outputs are
+        created.
         """
 
         if self.stage not in PIPELINE_STAGES:
@@ -568,34 +597,60 @@ class MaisiTestingConfig:
             )
 
         # Preparation builds the split from raw CTs; it does not read the JSON.
-        # Check checkpoint files directly so custom paths need no default weights directory.
-        if self.stage in {"encode", "generate", "all"} and not self.vae_weight_path.is_file():
-            raise FileNotFoundError(f"VAE weight file does not exist: {self.vae_weight_path}")
+        # Check model artifacts directly according to model_type so custom paths need no unused weights.
+        if self.model_type == "image_flow":
+            if self.stage in {"encode", "generate", "all"} and not self.vae_weight_path.is_file():
+                raise FileNotFoundError(f"VAE weight file does not exist: {self.vae_weight_path}")
 
-        if self.stage in {"generate", "all"} and not self.rflow_weight_path.is_file():
-            raise FileNotFoundError(f"Rectified flow weight file does not exist: {self.rflow_weight_path}")
+            if self.stage in {"generate", "all"} and not self.rflow_weight_path.is_file():
+                raise FileNotFoundError(f"Rectified flow weight file does not exist: {self.rflow_weight_path}")
+        elif self.model_type == "pca":
+            if self.stage in {"encode", "generate", "all"} and not self.pca_model_dir.is_dir():
+                raise FileNotFoundError(f"PCA model directory does not exist: {self.pca_model_dir}")
+
+            if self.stage in {"encode", "all"} and not (self.pca_model_dir / "atlas.pt").is_file():
+                raise FileNotFoundError(f"Atlas CT file does not exist: {self.pca_model_dir / 'atlas.pt'}")
+
+            if self.stage in {"generate", "all"}:
+                meta_path = self.pca_model_dir / "meta_and_mean.pt"
+                comp_dir = self.pca_model_dir / "components"
+                if not meta_path.is_file():
+                    raise FileNotFoundError(f"PCA metadata file does not exist: {meta_path}")
+                if not comp_dir.is_dir():
+                    raise FileNotFoundError(f"PCA components directory does not exist: {comp_dir}")
 
     def validate_intermediate_inputs(self, stage: PipelineStage) -> None:
-        """Check existing inputs for a standalone stage before clearing outputs.
+        """
+        Check existing inputs for a standalone stage before clearing outputs.
 
         Preparation and ``all`` produce their intermediate inputs during the
-        run. Evaluation permits an empty reference CT directory only when
-        dose generation is disabled. Every standalone stage requesting dose
-        generation requires prepared CTs. Scenario-specific requirements are
+        run. For ``generate``, MAISI/diffusion checks ``latent_ct_dir`` while
+        PCA checks ``atlas_dvf_dir`` and prepared planning CTs in
+        ``processed_ct_dir``. Evaluation permits an empty reference CT directory
+        only when dose generation is disabled. Every standalone stage requesting
+        dose generation requires prepared CTs. Scenario-specific requirements are
         checked by the planning input collector.
 
         Raises
         ------
         FileNotFoundError
             If a required intermediate directory does not exist.
+
         ValueError
             If no required intermediate tensor files are present.
         """
+
+        generate_requirement = (
+            (self.atlas_dvf_dir, "*.pt", "encode")
+            if self.model_type == "pca"
+            else (self.latent_ct_dir, "*.pt", "encode")
+        )
         requirements = {
             "encode": (self.processed_ct_dir, "*fraction_1_*.pt", "prepare"),
-            "generate": (self.latent_ct_dir, "*.pt", "encode"),
+            "generate": generate_requirement,
             "evaluate": (self.generated_ct_dir, "**/*.pt", "generate"),
         }
+
         if stage in requirements:
             directory, pattern, prerequisite = requirements[stage]
             if not directory.is_dir():
@@ -606,8 +661,21 @@ class MaisiTestingConfig:
                 raise ValueError(
                     f"No required intermediate CT tensors found in: {directory}. Run '{prerequisite}' first"
                 )
+
+        if stage == "generate" and self.model_type == "pca":
+            if not self.processed_ct_dir.is_dir():
+                raise FileNotFoundError(
+                    f"Prepared CT directory does not exist: {self.processed_ct_dir}; run 'prepare' first"
+                )
+            if not any(path.is_file() for path in self.processed_ct_dir.glob("*fraction_1_*.pt")):
+                raise ValueError(
+                    f"No prepared planning CTs (*fraction_1_*.pt) found in: {self.processed_ct_dir}; "
+                    "run 'prepare' first"
+                )
+
         if stage == "evaluate" and not self.processed_ct_dir.is_dir():
             raise FileNotFoundError(f"Reference CT directory does not exist: {self.processed_ct_dir}")
+
         needs_planning = stage == "dose-generate" or (
             stage in {"evaluate", "dose-evaluate"} and self.generate_robust_doses
         )
@@ -628,6 +696,9 @@ class MaisiTestingConfig:
         ValueError
             If inference settings are invalid.
         """
+
+        if self.model_type not in MODEL_TYPE:
+            raise ValueError(f"`model_type` must be one of: {MODEL_TYPE}. Got {self.model_type}")
 
         if self.cts_per_patient < 1:
             raise ValueError("`cts_per_patient` must be at least 1")
