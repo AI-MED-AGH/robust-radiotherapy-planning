@@ -319,28 +319,7 @@ class TrainingConfig:
         self._set_default_scheduler_config()
 
         self._create_output_dirs()
-        self._validate_paths()
         self._validate_settings()
-
-    def _validate_paths(self) -> None:
-        """
-        Validate the presence of required input files.
-
-        Raises
-        ------
-        FileNotFoundError
-            If CT data, data split JSON, weights directory, VAE weights,
-            or rectified flow weights do not exist.
-        """
-
-        if not self.data_dict_path.is_file():
-            raise FileNotFoundError(f"The required dataset dictionary file was not found at: {self.data_dict_path}")
-
-        if not self.rflow_foundation_weights.is_file():
-            raise FileNotFoundError(
-                f"The foundational pre-trained model weights checkpoint file "
-                f"was not found at: {self.rflow_foundation_weights}"
-            )
 
     def _validate_settings(self) -> None:
         """
