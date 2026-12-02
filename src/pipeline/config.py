@@ -530,7 +530,7 @@ class TestingConfig:
         ------
         FileNotFoundError
             If inputs or model artifacts required by the selected stage and
-            ``model_type`` are missing.
+            `model_type` are missing.
 
         ValueError
             If `stage` is not a supported pipeline stage.
