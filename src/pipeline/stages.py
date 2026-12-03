@@ -1,4 +1,4 @@
-"""Shared pipeline stage names for configuration and CLI validation."""
+"""Stage names and stage groups for the test pipeline."""
 
 from typing import Literal, get_args
 

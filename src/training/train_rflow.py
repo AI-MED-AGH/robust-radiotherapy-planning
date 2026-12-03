@@ -1,3 +1,5 @@
+"""Train the rectified flow U-Net on encoded CTs."""
+
 # NOTICE: This file utilizes configurations from: https://huggingface.co/nvidia/NV-Generate-CT
 # Licensed by NVIDIA Corporation under the NVIDIA Open Model License.
 
@@ -46,8 +48,8 @@ def save_checkpoint(state: dict[str, Any], file: str | Path) -> None:
     ------
     RuntimeError
         If saving the checkpoint to disk fails due to I/O or permission issues.
-    """
 
+    """
     try:
         save_pt(state, file)
     except Exception as err:
@@ -102,7 +104,6 @@ def load_checkpoint(
         If required tracking keys are missing from the parsed payload dictionary.
 
     """
-
     file_path = Path(file)
     if not file_path.is_file():
         raise FileNotFoundError(f"No checkpoint file found at target path: {file_path}")
@@ -130,7 +131,7 @@ def load_checkpoint(
 
 def train(config: TrainingConfig) -> None:
     """
-    Main pipeline optimization execution wrapper for the Rectified Flow UNet context.
+    Train the rectified flow U-Net.
 
     Parameters
     ----------
@@ -141,8 +142,8 @@ def train(config: TrainingConfig) -> None:
     ------
     ValueError
         If core iteration limits or parameter values fail sanity boundaries.
-    """
 
+    """
     # Init distributed
     rank, world_size, local_rank, is_distributed, device = init_distributed()
 
@@ -376,7 +377,7 @@ def train(config: TrainingConfig) -> None:
 
 def main() -> None:
     """
-    The main entry point for training the Rectified flow model.
+    Run rectified flow training with the default configuration.
 
     In order to run this script, `encode_data.py` must be run first in order to have training data.
 

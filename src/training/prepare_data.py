@@ -1,3 +1,5 @@
+"""Preprocess CT volumes and save training-ready tensors."""
+
 import json
 from pathlib import Path
 from typing import Any, cast
@@ -40,8 +42,8 @@ def process_ct(path: Path, transform: Compose, config: TrainingConfig, validatio
     KeyError
         If the 'image' key is missing from the output dictionary after applying the
         transform pipeline.
-    """
 
+    """
     if not path.exists():
         raise FileNotFoundError(f"The provided path does not exist: {path}")
 
@@ -72,8 +74,7 @@ def process_and_save_cts(
     config: TrainingConfig,
 ) -> None:
     """
-    Load the dataset dictionary, initialize preprocessing transforms,
-    and process both training and validation CT collections.
+    Preprocess the training and validation CTs listed in the dataset dictionary.
 
     Parameters
     ----------
@@ -91,8 +92,8 @@ def process_and_save_cts(
     KeyError
         If the loaded dictionary does not contain the expected structure
         (['0']['train'] and ['0']['val']).
-    """
 
+    """
     if not config.data_dict_path.exists():
         raise FileNotFoundError(f"The data dictionary file was not found at: {config.data_dict_path}")
 
@@ -121,7 +122,7 @@ def process_and_save_cts(
 
 def main() -> None:
     """
-    The main entry point for processing CT scans from NIfTI format to VAE training ready .pt files.
+    Convert NIfTI CT scans to preprocessed tensors for VAE training.
 
     The only dependency this has is the presence of the full dataset in its directory
     along with the data split dictionary.

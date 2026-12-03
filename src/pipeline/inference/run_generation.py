@@ -1,3 +1,5 @@
+"""Generate CT variants with rectified flow or PCA-sampled deformations."""
+
 import glob
 import os
 from dataclasses import dataclass, field
@@ -52,16 +54,14 @@ class PatientConditionDataset(TorchDataset[tuple[torch.Tensor, str]]):
 
     ValueError
         If no `.pt` files are found.
+
     """
 
     root_dir: Path
     samples: list[str] = field(init=False)
 
     def __post_init__(self) -> None:
-        """
-        Validate the directory and collect `.pt` files.
-        """
-
+        """Validate the directory and collect `.pt` files."""
         if not self.root_dir.exists():
             raise FileNotFoundError(f"Condition directory does not exist: {self.root_dir}")
 
@@ -71,10 +71,7 @@ class PatientConditionDataset(TorchDataset[tuple[torch.Tensor, str]]):
             raise ValueError(f"No `.pt` files found in: {self.root_dir}. Run `encode_data(config)` first")
 
     def __len__(self) -> int:
-        """
-        Return the number of condition tensors.
-        """
-
+        """Return the number of condition tensors."""
         return len(self.samples)
 
     def __getitem__(self, idx: int) -> tuple[torch.Tensor, str]:
@@ -93,8 +90,8 @@ class PatientConditionDataset(TorchDataset[tuple[torch.Tensor, str]]):
 
         path : str
             Path to the loaded tensor.
-        """
 
+        """
         path = self.samples[idx]
         data = torch.load(path, weights_only=True)
 
@@ -131,8 +128,8 @@ def postprocess_ct(
     postprocessed_ct : torch.Tensor
         Integer CT tensor clamped to `[config.data_min, config.data_max]`
         and rounded to the nearest integer (`torch.int32`).
-    """
 
+    """
     return (
         torch.clamp(
             (config.data_max - config.data_min) * ct_normalized + config.data_min,
@@ -183,8 +180,8 @@ def load_rflow_model(
 
     RuntimeError
         If the checkpoint does not match the model architecture.
-    """
 
+    """
     if config.rflow_config is None:
         raise ValueError("`config.rflow_config` cannot be None. Provide a valid rectified flow model configuration")
 
@@ -243,8 +240,8 @@ def decode_latent_to_ct(
     reconstructed_ct : torch.Tensor
         Generated CT tensor mapped back to the configured CT intensity range and
         clipped to [`config.data_min`, `config.data_max`].
-    """
 
+    """
     reconstructed_ct = sliding_window_inference(
         image=z_t,
         chunk_size=config.chunk_size_decoder,
@@ -294,8 +291,8 @@ def generate_image_flow_cts(config: TestingConfig) -> None:
 
     OSError
         If the generated CT output directory cannot be cleared.
-    """
 
+    """
     device = torch.device(config.device)
 
     if config.scheduler_config is None:
@@ -437,8 +434,8 @@ def load_pca_model_directory(
         If `n_components`, `spatial_shape`, `expected_volume_shape`, `mean`,
         `explained_variance`, or any component tensor has an invalid or mismatched
         shape or value.
-    """
 
+    """
     if not pca_model_dir.exists():
         raise FileNotFoundError(f"PCA model directory does not exist: {pca_model_dir}")
 
@@ -509,8 +506,7 @@ def load_pca_model_directory(
 
 def generate_pca_cts(config: TestingConfig) -> None:
     """
-    Generate CT variants by sampling DVFs from the Atlas-space PCA model
-    and warping each patient's planning CT.
+    Generate CT variants by warping planning CTs with DVFs sampled from the atlas-space PCA model.
 
     This function:
     - clears `config.generated_ct_dir`
@@ -536,8 +532,8 @@ def generate_pca_cts(config: TestingConfig) -> None:
 
     ValueError
         If filenames do not follow the expected `_fraction_` convention.
-    """
 
+    """
     device = torch.device(config.device)
 
     if not config.processed_ct_dir.exists():
@@ -636,8 +632,8 @@ def run_generation(config: TestingConfig) -> None:
     ------
     ValueError
         If `config.model_type` is not a supported generation mode.
-    """
 
+    """
     match config.model_type:
         case "image_flow":
             generate_image_flow_cts(config)

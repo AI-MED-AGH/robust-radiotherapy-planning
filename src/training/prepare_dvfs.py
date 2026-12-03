@@ -1,3 +1,5 @@
+"""Generate and save displacement fields for PCA training."""
+
 import re
 from pathlib import Path
 from typing import cast
@@ -27,8 +29,8 @@ def generate_and_save_all_dvfs(config: TrainingConfig) -> None:
 
     ValueError
         If no matching patient files are found in `config.processed_ct_dir_train`.
-    """
 
+    """
     train_dir = config.processed_ct_dir_train
     dvf_dir = config.dvf_dir_train
     atlas_path = config.atlas_ct_path
@@ -104,12 +106,11 @@ def generate_and_save_all_dvfs(config: TrainingConfig) -> None:
 
 def main() -> None:
     """
-    Main execution entry point for training and persisting the global PCA model.
+    Generate and save the displacement fields used to train the global PCA model.
 
     Run via module execution:
         python -m src.training.prepare_dvfs
     """
-
     config = TrainingConfig()
     generate_and_save_all_dvfs(config)
 

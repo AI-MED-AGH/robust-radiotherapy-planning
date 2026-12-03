@@ -1,3 +1,5 @@
+"""Apply predicted displacement fields and evaluate structure probability maps."""
+
 from __future__ import annotations
 
 import glob
@@ -23,8 +25,9 @@ def apply_predicted_transforms(
     labels: list[int] | None = None,
 ) -> None:
     """
-    Apply predicted displacement fields to test CT images and structure masks, then save
-    the warped image variants together with the corresponding reference and ground-truth files.
+    Apply predicted displacement fields to test CTs and structure masks.
+
+    Save the warped variants with the corresponding reference and ground-truth files.
 
     Assumptions:
     - `data_file` points to a valid JSON file containing a `"test"` split.
@@ -43,23 +46,23 @@ def apply_predicted_transforms(
 
     Parameters
     ----------
-        data_file : Path
-            Path to the JSON file containing the test split definition.
-        data_dir : Path
-            Root directory containing the `CT` and `STRUCTURES` subdirectories.
-        save_dir : Path
-            Root output directory where transformed images and masks will be saved.
-        spacing : tuple[float, float, float]
-            Voxel spacing assigned to SimpleITK images.
-        origin : tuple[float, float, float]
-            Image origin assigned to SimpleITK images.
-        direction : tuple[float, ...]
-            Direction cosine matrix assigned to SimpleITK images.
-        aff : np.ndarray | None
-            Affine matrix used when saving NIfTI files with nibabel. If `None`, identity is used.
-        labels : list[int] | None
-            Structure labels to extract and warp as binary masks. If `None`, defaults to
-            `[1, 2, 3, 4, 5]`.
+    data_file : Path
+        Path to the JSON file containing the test split definition.
+    data_dir : Path
+        Root directory containing the `CT` and `STRUCTURES` subdirectories.
+    save_dir : Path
+        Root output directory where transformed images and masks will be saved.
+    spacing : tuple[float, float, float]
+        Voxel spacing assigned to SimpleITK images.
+    origin : tuple[float, float, float]
+        Image origin assigned to SimpleITK images.
+    direction : tuple[float, ...]
+        Direction cosine matrix assigned to SimpleITK images.
+    aff : np.ndarray | None
+        Affine matrix used when saving NIfTI files with nibabel. If `None`, identity is used.
+    labels : list[int] | None
+        Structure labels to extract and warp as binary masks. If `None`, defaults to
+        `[1, 2, 3, 4, 5]`.
 
     Raises
     ------
@@ -67,6 +70,7 @@ def apply_predicted_transforms(
             If the input JSON file, required data directories, or prediction directories do not exist.
         ValueError
             If the JSON structure is invalid or required fields are missing.
+
     """
     if not data_file.is_file():
         raise FileNotFoundError(f"Data split file does not exist: {data_file}")
@@ -293,15 +297,16 @@ def iou(x: np.ndarray, y: np.ndarray) -> float:
 
     Parameters
     ----------
-        x : np.ndarray
-            First binary array.
-        y : np.ndarray
-            Second binary array.
+    x : np.ndarray
+        First binary array.
+    y : np.ndarray
+        Second binary array.
 
     Raises
     ------
         ValueError
             If the input arrays are not of the same shape.
+
     """
     if x.shape != y.shape:
         raise ValueError(f"Input arrays must have the same shape, got {x.shape} and {y.shape}")
@@ -338,15 +343,16 @@ def compute_gray_level_dice(gt: np.ndarray, pred: np.ndarray) -> float:
 
     Parameters
     ----------
-        gt : np.ndarray
-            Ground-truth probability map.
-        pred : np.ndarray
-            Predicted probability map.
+    gt : np.ndarray
+        Ground-truth probability map.
+    pred : np.ndarray
+        Predicted probability map.
 
     Raises
     ------
         ValueError
             If the input arrays are not of the same shape.
+
     """
     if gt.shape != pred.shape:
         raise ValueError(f"Input arrays must have the same shape, got {gt.shape} and {pred.shape}")
@@ -374,17 +380,18 @@ def compute_adice(gt: np.ndarray, pred: np.ndarray, thresholds: list[float]) -> 
 
     Parameters
     ----------
-        gt : np.ndarray
-            Ground-truth probability map.
-        pred : np.ndarray
-            Predicted probability map.
-        thresholds : list[float]
-            Thresholds used to binarize the probability maps.
+    gt : np.ndarray
+        Ground-truth probability map.
+    pred : np.ndarray
+        Predicted probability map.
+    thresholds : list[float]
+        Thresholds used to binarize the probability maps.
 
     Raises
     ------
         ValueError
             If `gt` and `pred` do not have the same shape, or if `thresholds` is empty.
+
     """
     if gt.shape != pred.shape:
         raise ValueError(f"Input arrays must have the same shape, got {gt.shape} and {pred.shape}")
@@ -425,15 +432,16 @@ def compute_ged(gt_imgs: list[np.ndarray], pred_imgs: list[np.ndarray]) -> float
 
     Parameters
     ----------
-        gt_imgs : list[np.ndarray]
-            Ground-truth segmentation variants.
-        pred_imgs : list[np.ndarray]
-            Predicted segmentation variants.
+    gt_imgs : list[np.ndarray]
+        Ground-truth segmentation variants.
+    pred_imgs : list[np.ndarray]
+        Predicted segmentation variants.
 
     Raises
     ------
         ValueError
             If `gt_imgs` or `pred_imgs` is empty.
+
     """
     if not gt_imgs:
         raise ValueError("Ground-truth image list must not be empty")
@@ -484,9 +492,10 @@ def evaluate_structure_probability_maps(
     labels: list[int] | None = None,
 ) -> dict[str, Any]:
     """
-    Evaluate predicted structure probability maps on the test split using gray-level Dice,
-    averaged Dice over thresholds (aDice), and generalized energy distance (GED). Results
-    are aggregated per structure label and saved to disk.
+    Evaluate predicted structure probability maps on the test split.
+
+    Compute gray-level Dice, averaged Dice over thresholds (aDice), and generalized energy
+    distance (GED). Aggregate results per structure label and save them to disk.
 
     Assumptions:
     - `data_file` points to a valid JSON file containing a `"test"` split.
@@ -504,16 +513,16 @@ def evaluate_structure_probability_maps(
 
     Parameters
     ----------
-        data_file : Path
-            Path to the JSON file containing the test split definition.
-        save_dir : Path
-            Root directory containing saved structure probability maps and segmentation variants.
-        results_path : Path
-            Path to the JSON file where evaluation results will be saved.
-        thresholds : list[float] | None
-            Thresholds used to compute aDice. If `None`, defaults to `[0.1, ..., 1.0]`.
-        labels : list[int] | None
-            Structure labels to evaluate. If `None`, defaults to `[2, 3, 4, 5]`.
+    data_file : Path
+        Path to the JSON file containing the test split definition.
+    save_dir : Path
+        Root directory containing saved structure probability maps and segmentation variants.
+    results_path : Path
+        Path to the JSON file where evaluation results will be saved.
+    thresholds : list[float] | None
+        Thresholds used to compute aDice. If `None`, defaults to `[0.1, ..., 1.0]`.
+    labels : list[int] | None
+        Structure labels to evaluate. If `None`, defaults to `[2, 3, 4, 5]`.
 
     Raises
     ------
@@ -529,6 +538,7 @@ def evaluate_structure_probability_maps(
         Exception
             Any exception raised during per-patient processing is caught and recorded
             in `failed_cases`, but does not stop execution.
+
     """
     if not data_file.is_file():
         raise FileNotFoundError(f"Data split file does not exist: {data_file}")
@@ -695,8 +705,9 @@ def prepare_moving_images_for_inference(
     num_channels: int = 4,
 ) -> None:
     """
-    Prepare resized moving CT images for inference and save them as multiple channel-specific
-    NIfTI files per patient.
+    Prepare resized moving CTs for inference.
+
+    Save separate channel-specific NIfTI files for each patient.
 
     Assumptions:
     - `data_file` points to a valid JSON file containing a `"test"` split.
@@ -715,18 +726,18 @@ def prepare_moving_images_for_inference(
 
     Parameters
     ----------
-        data_file : Path
-            Path to the JSON file containing the test split definition.
-        data_dir : Path
-            Directory containing patient CT subdirectories.
-        save_dir : Path
-            Output directory where resized moving images will be saved.
-        dshape : tuple[int, int]
-            Target in-plane shape `(height, width)` used during resizing.
-        factor : float
-            Scaling factor applied to the first two affine diagonal elements after resizing.
-        num_channels : int
-            Number of identical channel-specific output files to save per patient.
+    data_file : Path
+        Path to the JSON file containing the test split definition.
+    data_dir : Path
+        Directory containing patient CT subdirectories.
+    save_dir : Path
+        Output directory where resized moving images will be saved.
+    dshape : tuple[int, int]
+        Target in-plane shape `(height, width)` used during resizing.
+    factor : float
+        Scaling factor applied to the first two affine diagonal elements after resizing.
+    num_channels : int
+        Number of identical channel-specific output files to save per patient.
 
     Raises
     ------
@@ -738,6 +749,7 @@ def prepare_moving_images_for_inference(
             If the JSON file does not contain a valid `"test"` key, if `"test"` is
             not a list, if any test item is missing the `"moving_image"` field, or
             if an input image is not 3-dimensional.
+
     """
     if not data_file.is_file():
         raise FileNotFoundError(f"Data split file does not exist: {data_file}")
@@ -817,8 +829,9 @@ def create_structure_probability_maps(
     labels: list[int] | None = None,
 ) -> None:
     """
-    Create mean probability maps for ground-truth and predicted structure variants for each
-    patient in the test split, then save them as NIfTI files.
+    Create mean probability maps for ground-truth and predicted structure variants.
+
+    Save the maps as NIfTI files for each patient in the test split.
 
     Assumptions:
     - `data_file` points to a valid JSON file containing a `"test"` split.
@@ -838,15 +851,15 @@ def create_structure_probability_maps(
 
     Parameters
     ----------
-        data_file : Path
-            Path to the JSON file containing the test split definition.
-        save_dir : Path
-            Root directory containing per-patient structure variants.
-        aff : np.ndarray | None
-            Affine matrix used when saving NIfTI files with nibabel. If `None`, identity is used.
-        labels : list[int] | None
-            Structure labels for which probability maps will be created. If `None`,
-            defaults to `[1, 2, 3, 4, 5]`.
+    data_file : Path
+        Path to the JSON file containing the test split definition.
+    save_dir : Path
+        Root directory containing per-patient structure variants.
+    aff : np.ndarray | None
+        Affine matrix used when saving NIfTI files with nibabel. If `None`, identity is used.
+    labels : list[int] | None
+        Structure labels for which probability maps will be created. If `None`,
+        defaults to `[1, 2, 3, 4, 5]`.
 
     Raises
     ------
@@ -856,6 +869,7 @@ def create_structure_probability_maps(
         ValueError
             If the JSON file does not contain a valid `"test"` key, if `"test"` is
             not a list, or if any test item is missing the `"moving_image"` field.
+
     """
     if not data_file.is_file():
         raise FileNotFoundError(f"Data split file does not exist: {data_file}")

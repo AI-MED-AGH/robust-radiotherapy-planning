@@ -1,3 +1,5 @@
+"""Encode processed CTs and atlas displacement fields for inference."""
+
 import glob
 import os
 from pathlib import Path
@@ -69,8 +71,8 @@ def build_processed_ct_loader(
 
     ValueError
         If no planning CT `.pt` files are found or batch size is invalid.
-    """
 
+    """
     if batch_size < 1:
         raise ValueError("`batch_size` must be at least 1")
 
@@ -152,8 +154,8 @@ def load_vae_model(
         If the checkpoint cannot be loaded into the VAE model.
         This usually means that `config.vae_config` does not match the
         checkpoint architecture.
-    """
 
+    """
     if config.vae_config is None:
         raise ValueError("`config.vae_config` is None. The VAE configuration must be set before loading the model")
 
@@ -212,8 +214,8 @@ def encode_latents(config: TestingConfig) -> None:
 
     OSError
         If the latent CT output directory cannot be cleared.
-    """
 
+    """
     device = torch.device(config.device)
 
     config.validate_intermediate_inputs("encode")
@@ -245,8 +247,8 @@ def encode_latents(config: TestingConfig) -> None:
         -------
         mu : torch.Tensor
             Mean latent representation of the image patch.
-        """
 
+        """
         mu, _ = vae_model.encode(image_patch)
         return mu
 
@@ -294,8 +296,8 @@ def load_atlas_ct(pca_model_dir: Path) -> torch.Tensor:
 
     TypeError
         If the loaded object is not a `torch.Tensor`.
-    """
 
+    """
     if not pca_model_dir.exists():
         raise FileNotFoundError(f"PCA model directory does not exist: {pca_model_dir}")
 
@@ -335,8 +337,8 @@ def encode_atlas_dvf(config: TestingConfig) -> None:
 
     OSError
         If `config.atlas_dvf_dir` cannot be cleared.
-    """
 
+    """
     config.atlas_dvf_dir.mkdir(parents=True, exist_ok=True)
     clear_directory_contents(config.atlas_dvf_dir)
 
@@ -382,8 +384,8 @@ def encode_data(config: TestingConfig) -> None:
     ------
     ValueError
         If `config.model_type` is not a supported encoding mode.
-    """
 
+    """
     match config.model_type:
         case "image_flow":
             encode_latents(config)

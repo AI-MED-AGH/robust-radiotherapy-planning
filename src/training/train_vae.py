@@ -1,3 +1,5 @@
+"""Train the MAISI VAE-GAN on CT volumes."""
+
 # NOTICE: This file utilizes configurations from: https://huggingface.co/nvidia/NV-Generate-CT
 # Licensed by NVIDIA Corporation under the NVIDIA Open Model License.
 
@@ -45,8 +47,8 @@ def save_checkpoint(state: dict[str, Any], file: str | Path) -> None:
     ------
     RuntimeError
         If saving the checkpoint to disk fails due to I/O or permissions issues.
-    """
 
+    """
     try:
         save_pt(state, file)
     except Exception as err:
@@ -115,8 +117,8 @@ def load_checkpoint(
 
     KeyError
         If any critical architectural states are missing from the loaded payload.
-    """
 
+    """
     file_path = Path(file)
     if not file_path.is_file():
         raise FileNotFoundError(f"No checkpoint file found at target path: {file_path}")
@@ -167,7 +169,7 @@ def load_checkpoint(
 
 def train(config: TrainingConfig) -> None:
     """
-    Main training pipeline execution sequence for the MAISI VAE architecture.
+    Train the MAISI VAE-GAN.
 
     Configures infrastructure, instantiates models and data contexts, and runs cross-epoch
     generative adversarial loops accompanied by automated checkpoint persistence and tracking.
@@ -181,8 +183,8 @@ def train(config: TrainingConfig) -> None:
     ------
     ValueError
         If key operational thresholds (epochs, val_interval, patience) are structurally invalid.
-    """
 
+    """
     # Init distributed
     rank, world_size, local_rank, is_distributed, device = init_distributed()
 
@@ -512,7 +514,7 @@ def train(config: TrainingConfig) -> None:
 
 def main() -> None:
     """
-    The main entry point for training the VAE-GAN model.
+    Run VAE-GAN training with the default configuration.
 
     In order to run this script, `prepare_data.py` must be run first in order to have training data.
 

@@ -1,3 +1,5 @@
+"""Dataset splitting, tensor loading, and sliding-window inference utilities."""
+
 from __future__ import annotations
 
 import json
@@ -38,9 +40,11 @@ class LoadProcessedTensord(MapTransform):
     ------
     FileNotFoundError
         If a tensor file does not exist.
+
     """
 
     def __call__(self, data: dict[str, Any]) -> dict[str, Any]:
+        """Replace paths at the configured keys with their loaded CT tensors."""
         d = dict(data)
 
         for key in self.keys:
@@ -90,24 +94,24 @@ def create_data_split_dict(
 
     Parameters
     ----------
-        seed : int
-            Random seed for shuffling patient IDs.
-        train_fraction : float
-            Fraction of patients used for train+validation pool.
-            Remaining patients go to test set.
-        folds : int
-            Number of cross-validation folds.
-        data_root : Path | None
-            Path to CT data folder. If None, defaults to:
-            <src>/data_full/CT
-        output_json : Path | None
-            Path to output JSON file. If None, defaults to:
-            <src>/data_full/data_dict_encoder.json
-        blacklist: list[str] | None
-            A list of file names to not add to the output if encountered. Assumed to not include planning CTs.
-            Defaults to a predefined list.
-        save : bool
-            Whether to save the resulting dictionary as JSON.
+    seed : int
+        Random seed for shuffling patient IDs.
+    train_fraction : float
+        Fraction of patients used for train+validation pool.
+        Remaining patients go to test set.
+    folds : int
+        Number of cross-validation folds.
+    data_root : Path | None
+        Path to CT data folder. If None, defaults to:
+        <src>/data_full/CT
+    output_json : Path | None
+        Path to output JSON file. If None, defaults to:
+        <src>/data_full/data_dict_encoder.json
+    blacklist : list[str] | None
+        A list of file names to not add to the output if encountered. Assumed to not include planning CTs.
+        Defaults to a predefined list.
+    save : bool
+        Whether to save the resulting dictionary as JSON.
 
     Raises
     ------
@@ -115,8 +119,8 @@ def create_data_split_dict(
             If the data directory does not exist.
         ValueError
             If parameters are invalid or no patients are found.
-    """
 
+    """
     # Resolve paths relative to this file, assuming file is somewhere inside src/
     this_file = Path(__file__).resolve()
 
@@ -299,8 +303,8 @@ def extract_roi(
         If `model_type` is not "encoder" or "decoder".
         If `step`, `chunk_size`, `halo_size`, or `factor`
         have invalid values.
-    """
 
+    """
     if not isinstance(image, torch.Tensor):
         raise TypeError(f"`image` must be a torch.Tensor. Got {type(image)}")
 
@@ -428,8 +432,8 @@ def sliding_window_inference(
         If `image_size` is not divisible by `chunk_size`.
         If encoder `chunk_size` is not divisible by `factor`.
         If input height or width is smaller than `image_size`.
-    """
 
+    """
     if image.ndim != 5:
         raise ValueError(f"`image` must have shape [B, C, H, W, D]. Got {image.shape}")
 

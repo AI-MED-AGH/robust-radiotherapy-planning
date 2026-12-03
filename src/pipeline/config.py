@@ -1,3 +1,5 @@
+"""Configuration and path validation for the test pipeline."""
+
 # NOTICE: This file utilizes configurations derived from: https://huggingface.co/nvidia/NV-Generate-CT
 # Licensed by NVIDIA Corporation under the NVIDIA Open Model License.
 
@@ -55,9 +57,9 @@ class TestingConfig:
         Root directory for all pipeline outputs.
 
     evaluation_split : Literal["test", "val"]
-        Dataset split evaluated by the pipeline. When set to ``"val"``,
+        Dataset split evaluated by the pipeline. When set to `"val"`,
         default split-specific output directories are redirected from
-        ``test`` to ``val``.
+        `test` to `val`.
 
     validation_fold : int
         Validation fold index used when selecting validation patients from
@@ -172,9 +174,9 @@ class TestingConfig:
         generated-dose space when a matching generated CT is available.
 
     generate_robust_doses : bool
-        Generate OpenTPS doses in the CLI's ``evaluate`` and ``dose-evaluate``
-        stages, independently of ``use_dose_metrics``. Defaults to false.
-        The ``all`` and ``dose-generate`` stages always generate doses.
+        Generate OpenTPS doses in the CLI's `evaluate` and `dose-evaluate`
+        stages, independently of `use_dose_metrics`. Defaults to false.
+        The `all` and `dose-generate` stages always generate doses.
 
     vae_config : dict | None
         VAE architecture configuration.
@@ -190,7 +192,7 @@ class TestingConfig:
 
     path_overrides : dict[str, Path] | None
         Optional overrides for derived path attributes, keyed by attribute name
-        (for example, ``{"dose_root": Path("custom/doses")}``). Derived paths
+        (for example, `{"dose_root": Path("custom/doses")}`). Derived paths
         are not direct constructor arguments. Overrides are applied before
         input validation and output directory creation.
 
@@ -204,7 +206,7 @@ class TestingConfig:
     Attributes
     ----------
     The following paths are derived during initialization. Customize them with
-    ``path_overrides``; they are not direct constructor parameters.
+    `path_overrides`; they are not direct constructor parameters.
 
     ct_root : Path
         Directory containing patient CT folders.
@@ -279,6 +281,7 @@ class TestingConfig:
     Output directories are automatically created during initialization.
     This class stores and validates configuration values only and does
     not load data or models.
+
     """
 
     # Derived paths are assigned in __post_init__ before validation.
@@ -383,8 +386,7 @@ class TestingConfig:
 
     def __post_init__(self, path_overrides: dict[str, Path] | None) -> None:
         """
-        Initialize default model configurations, create output directories,
-        and validate basic pipeline settings.
+        Initialize model defaults, create output directories, and validate settings.
 
         This method is called automatically by the dataclass immediately after
         object creation.
@@ -402,8 +404,8 @@ class TestingConfig:
 
         ValueError
             If inference settings are invalid or a path override key is unknown.
-        """
 
+        """
         self._set_default_paths(path_overrides)
         self._set_default_vae_config()
         self._set_default_rflow_config()
@@ -419,23 +421,23 @@ class TestingConfig:
         """
         Assign derived path attributes from instance roots and explicit overrides.
 
-        Derives CT, structure, dose, and split JSON paths from ``data_root``;
-        checkpoint and PCA model paths from ``weights_dir``; and output paths
-        from ``output_root``. Processed CT, latent, atlas DVF, generated CT,
+        Derives CT, structure, dose, and split JSON paths from `data_root`;
+        checkpoint and PCA model paths from `weights_dir`; and output paths
+        from `output_root`. Processed CT, latent, atlas DVF, generated CT,
         predicted dose, robust dose, warped structure cache, and metrics
-        directories also include ``evaluation_split``. The logs directory is
+        directories also include `evaluation_split`. The logs directory is
         shared across splits.
 
         Parameters
         ----------
         path_overrides : dict[str, Path] | None
             Optional mapping from derived attribute names to replacement paths.
-            Supported keys are ``ct_root``, ``structures_root``, ``dose_root``,
-            ``data_dict_path``, ``processed_ct_dir``, ``latent_ct_dir``,
-            ``atlas_dvf_dir``, ``generated_ct_dir``, ``predicted_dose_dir``,
-            ``robust_dose_dir``, ``warped_structure_cache_dir``, ``metrics_dir``,
-            ``logs_dir``, ``vae_weight_path``, ``rflow_weight_path``,
-            ``pca_model_dir``, and ``opentps_config_path``.
+            Supported keys are `ct_root`, `structures_root`, `dose_root`,
+            `data_dict_path`, `processed_ct_dir`, `latent_ct_dir`,
+            `atlas_dvf_dir`, `generated_ct_dir`, `predicted_dose_dir`,
+            `robust_dose_dir`, `warped_structure_cache_dir`, `metrics_dir`,
+            `logs_dir`, `vae_weight_path`, `rflow_weight_path`,
+            `pca_model_dir`, and `opentps_config_path`.
             Values are assigned exactly as supplied, without adding a root
             or evaluation split. None or an empty mapping uses all defaults.
 
@@ -453,8 +455,8 @@ class TestingConfig:
         method does not create directories or validate the selected paths. Each call
         recalculates all derived paths, replacing their previous values. Changing
         a root or split afterward does not automatically recalculate derived paths.
-        """
 
+        """
         default_paths = {
             "ct_root": self.data_root / "CT",
             "structures_root": self.data_root / "STRUCTURES",
@@ -493,10 +495,10 @@ class TestingConfig:
         """
         Create the configured pipeline output directories and missing parents.
 
-        Creates ``output_root``, ``processed_ct_dir``, ``latent_ct_dir``,
-        ``atlas_dvf_dir``, ``generated_ct_dir``, ``predicted_dose_dir``,
-        ``robust_dose_dir``, ``warped_structure_cache_dir``, ``metrics_dir``,
-        and ``logs_dir``. Uses the resolved instance paths, including explicit
+        Creates `output_root`, `processed_ct_dir`, `latent_ct_dir`,
+        `atlas_dvf_dir`, `generated_ct_dir`, `predicted_dose_dir`,
+        `robust_dose_dir`, `warped_structure_cache_dir`, `metrics_dir`,
+        and `logs_dir`. Uses the resolved instance paths, including explicit
         path overrides.
 
         Raises
@@ -509,11 +511,11 @@ class TestingConfig:
         -----
         Called during initialization after path resolution and validation.
         All output directories are created regardless of the selected stage
-        or enabled metrics, including when ``validate_paths`` is false.
+        or enabled metrics, including when `validate_paths` is false.
         Existing directories and their contents are preserved. If creation
         fails, directories already created by this call remain on disk.
-        """
 
+        """
         self.output_root.mkdir(parents=True, exist_ok=True)
         self.processed_ct_dir.mkdir(parents=True, exist_ok=True)
         self.latent_ct_dir.mkdir(parents=True, exist_ok=True)
@@ -533,29 +535,29 @@ class TestingConfig:
         ------
         FileNotFoundError
             If inputs or model artifacts required by the selected stage and
-            ``model_type`` are missing.
+            `model_type` are missing.
 
         ValueError
-            If ``stage`` is not a supported pipeline stage.
+            If `stage` is not a supported pipeline stage.
 
         Notes
         -----
         Preparation requires raw CT directories.
-        For ``model_type == "image_flow"``, encoding requires the
+        For `model_type == "image_flow"`, encoding requires the
         VAE checkpoint and generation requires both VAE and rectified-flow
         checkpoints.
-        For ``model_type == "pca"``, encoding requires ``pca_model_dir`` and
-        ``atlas.pt``, while generation requires ``pca_model_dir``,
-        ``meta_and_mean.pt``, and ``components/``.
+        For `model_type == "pca"`, encoding requires `pca_model_dir` and
+        `atlas.pt`, while generation requires `pca_model_dir`,
+        `meta_and_mean.pt`, and `components/`.
         Evaluation requires structures when structure or dose metrics are enabled.
         Dose metrics require a clinical dose root only when no robust-dose
         manifest exists and robust-dose generation is not requested.
-        ``all`` combines these requirements. Preparation creates its split from
+        `all` combines these requirements. Preparation creates its split from
         CT paths, so an existing split JSON or default weights directory is not
         required. Intermediate files are checked separately before outputs are
         created.
-        """
 
+        """
         if self.stage not in PIPELINE_STAGES:
             raise ValueError(f"Unsupported pipeline stage: {self.stage}")
 
@@ -623,10 +625,10 @@ class TestingConfig:
         """
         Check existing inputs for a standalone stage before clearing outputs.
 
-        Preparation and ``all`` produce their intermediate inputs during the
-        run. For ``generate``, MAISI/diffusion checks ``latent_ct_dir`` while
-        PCA checks ``atlas_dvf_dir`` and prepared planning CTs in
-        ``processed_ct_dir``. Evaluation permits an empty reference CT directory
+        Preparation and `all` produce their intermediate inputs during the
+        run. For `generate`, MAISI/diffusion checks `latent_ct_dir` while
+        PCA checks `atlas_dvf_dir` and prepared planning CTs in
+        `processed_ct_dir`. Evaluation permits an empty reference CT directory
         only when dose generation is disabled. Every standalone stage requesting
         dose generation requires prepared CTs. Scenario-specific requirements are
         checked by the planning input collector.
@@ -638,8 +640,8 @@ class TestingConfig:
 
         ValueError
             If no required intermediate tensor files are present.
-        """
 
+        """
         generate_requirement = (
             (self.atlas_dvf_dir, "*.pt", "encode")
             if self.model_type == "pca"
@@ -695,8 +697,8 @@ class TestingConfig:
         ------
         ValueError
             If inference settings are invalid.
-        """
 
+        """
         if self.model_type not in MODEL_TYPE:
             raise ValueError(f"`model_type` must be one of: {MODEL_TYPE}. Got {self.model_type}")
 
@@ -828,10 +830,7 @@ class TestingConfig:
             raise ValueError(f"`dose_vx_thresholds` values must be non-negative. Got {self.dose_vx_thresholds}")
 
     def _set_default_vae_config(self) -> None:
-        """
-        Set default MAISI VAE configuration if no custom config was provided.
-        """
-
+        """Set default MAISI VAE configuration if no custom config was provided."""
         if self.vae_config is None:
             self.vae_config = {
                 "spatial_dims": 3,
@@ -854,11 +853,7 @@ class TestingConfig:
             }
 
     def _set_default_rflow_config(self) -> None:
-        """
-        Set default MAISI rectified flow U-Net configuration if no custom config
-        was provided.
-        """
-
+        """Set the default MAISI rectified flow U-Net configuration when no override is provided."""
         if self.rflow_config is None:
             self.rflow_config = {
                 "spatial_dims": 3,
@@ -878,10 +873,7 @@ class TestingConfig:
             }
 
     def _set_default_scheduler_config(self) -> None:
-        """
-        Set default scheduler configuration if no custom config was provided.
-        """
-
+        """Set default scheduler configuration if no custom config was provided."""
         if self.scheduler_config is None:
             self.scheduler_config = {
                 "num_train_timesteps": 1000,

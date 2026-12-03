@@ -1,3 +1,5 @@
+"""Prepare patient inputs and dispatch robust dose calculations."""
+
 import copy
 import hashlib
 import json
@@ -45,18 +47,18 @@ def _run_opentps_worker(request_path: Path) -> dict[str, Any]:
     The worker uses the current Python executable and the repository root as
     its working directory. Process isolation keeps OpenTPS's numerical
     dependencies separate from PyTorch loaded by the parent pipeline.
-    Standard output and errors are written to a sibling ``opentps.log``.
+    Standard output and errors are written to a sibling `opentps.log`.
 
     Parameters
     ----------
     request_path : Path
         JSON request identifying the patient's settings, anatomies and outputs.
-        The worker writes ``result.json`` in the same directory.
+        The worker writes `result.json` in the same directory.
 
     Returns
     -------
     dict[str, Any]
-        Worker result containing ``plans`` and ``doses`` metadata. Dose arrays
+        Worker result containing `plans` and `doses` metadata. Dose arrays
         remain in the NIfTI files referenced by these records.
 
     Raises
@@ -74,8 +76,8 @@ def _run_opentps_worker(request_path: Path) -> dict[str, Any]:
 
     UnicodeDecodeError
         If the worker result cannot be decoded as UTF-8.
-    """
 
+    """
     log_path = request_path.with_name("opentps.log")
     with log_path.open("w", encoding="utf-8") as stream:
         result = subprocess.run(
@@ -125,6 +127,7 @@ class _PatientInputs:
     selected : dict[str, list[int]]
         Generated variant indices for each named scenario set. The worker
         adds the planning anatomy to every set during optimization.
+
     """
 
     patient_id: str
@@ -148,12 +151,12 @@ def _nifti(root: Path, patient: str, stem: str) -> Path:
         Patient subdirectory name.
 
     stem : str
-        Fraction filename without the ``.nii`` or ``.nii.gz`` extension.
+        Fraction filename without the `.nii` or `.nii.gz` extension.
 
     Returns
     -------
     Path
-        Existing file at ``root / patient`` with the requested stem.
+        Existing file at `root / patient` with the requested stem.
 
     Raises
     ------
@@ -162,8 +165,8 @@ def _nifti(root: Path, patient: str, stem: str) -> Path:
 
     ValueError
         If both extensions exist.
-    """
 
+    """
     matches = [path for suffix in (".nii.gz", ".nii") if (path := root / patient / f"{stem}{suffix}").is_file()]
     if not matches:
         raise FileNotFoundError(f"No NIfTI for {patient}/{stem} in {root}")
@@ -178,8 +181,8 @@ def collect_planning_inputs(config: TestingConfig, settings: OpenTPSSettings) ->
 
     Prepared CT tensors determine which original CTs and structure maps are
     included. Follow-up CTs without a structure map are skipped.
-    Generated tensors are matched by ``<patient>_gen_<index>.pt``;
-    an ``"all"`` scenario selection expands to all available variant indices.
+    Generated tensors are matched by `<patient>_gen_<index>.pt`;
+    an `"all"` scenario selection expands to all available variant indices.
     This function resolves paths without loading image or tensor contents.
 
     Parameters
@@ -202,12 +205,12 @@ def collect_planning_inputs(config: TestingConfig, settings: OpenTPSSettings) ->
     ValueError
         If no prepared CTs exist, a patient lacks exactly one planning CT or
         at least one follow-up CT, generated indices are duplicated or missing,
-        an ``"all"`` selection is empty, or a NIfTI match is ambiguous.
+        an `"all"` selection is empty, or a NIfTI match is ambiguous.
 
     FileNotFoundError
         If an original CT or the planning structure map is missing.
-    """
 
+    """
     patients: dict[str, list[Path]] = {}
     for path in sorted(config.processed_ct_dir.rglob("*.pt")):
         patients.setdefault(extract_patient_id(path), []).append(path)
@@ -280,7 +283,7 @@ def _generated_anatomy(
     Parameters
     ----------
     path : Path
-        Generated CT tensor file containing HU values on ``grid``.
+        Generated CT tensor file containing HU values on `grid`.
 
     planning : nibabel.spatialimages.SpatialImage
         Full planning CT supplying the output grid and surrounding anatomy.
@@ -311,7 +314,7 @@ def _generated_anatomy(
     ------
     ValueError
         If the generated tensor has an incorrect shape, nonfinite or
-        out-of-range HU values, its dictionary lacks an ``image`` key, or
+        out-of-range HU values, its dictionary lacks an `image` key, or
         grids cannot be matched by
         whole-voxel copying with equal spacing and axis directions.
 
@@ -320,7 +323,7 @@ def _generated_anatomy(
 
     EOFError, pickle.UnpicklingError
         If PyTorch cannot deserialize the generated tensor, including a
-        payload rejected by ``weights_only=True``.
+        payload rejected by `weights_only=True`.
 
     RuntimeError
         If PyTorch cannot load the tensor or SimpleITK registration/resampling
@@ -328,8 +331,8 @@ def _generated_anatomy(
 
     numpy.linalg.LinAlgError
         If grid validation requires solving a singular reference affine.
-    """
 
+    """
     generated = load_tensor(path)
     if tuple(generated.shape) != grid.shape or not torch.isfinite(generated).all():
         raise ValueError(f"Generated CT must contain finite HU values on the planning tensor grid: {path}")
@@ -378,7 +381,7 @@ def _write_patient_request(
     Write one patient's inputs for the isolated OpenTPS worker.
 
     Save each scenario CT and its masks as compressed NIfTI files under the
-    patient's ``anatomies/<index>`` directory. The request records these paths
+    patient's `anatomies/<index>` directory. The request records these paths
     alongside the settings, scenario selections and existing real-fraction files.
 
     Parameters
@@ -399,7 +402,7 @@ def _write_patient_request(
     Returns
     -------
     Path
-        Absolute path to the patient's ``request.json``.
+        Absolute path to the patient's `request.json`.
 
     Raises
     ------
@@ -408,6 +411,7 @@ def _write_patient_request(
     OSError
         If a directory cannot be created or an image or request file cannot
         be written. Files written before a failure may remain on disk.
+
     """
     directory = (output_root / patient.patient_id).resolve()
     serialized = {}
@@ -469,7 +473,7 @@ def generate_robust_doses(config: TestingConfig) -> Path:
     Returns
     -------
     Path
-        Path to the completed ``manifest.json`` in ``config.robust_dose_dir``.
+        Path to the completed `manifest.json` in `config.robust_dose_dir`.
 
     Raises
     ------
@@ -500,7 +504,7 @@ def generate_robust_doses(config: TestingConfig) -> Path:
 
     EOFError, pickle.UnpicklingError
         If PyTorch cannot deserialize an input tensor, including a payload
-        rejected by ``weights_only=True``.
+        rejected by `weights_only=True`.
 
     nibabel.filebasedimages.ImageFileError
         If an input image is empty or its format cannot be recognized.
@@ -514,8 +518,8 @@ def generate_robust_doses(config: TestingConfig) -> Path:
     numpy.linalg.LinAlgError
         If image orientation or resampling fails because an affine is singular
         or its decomposition does not converge.
-    """
 
+    """
     settings = OpenTPSSettings.load(config.opentps_config_path)
     clear_directory_contents(config.robust_dose_dir)
     inputs = collect_planning_inputs(config, settings)

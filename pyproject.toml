@@ -58,9 +58,14 @@ extend-include = ["*.ipynb"]
 
 # Define which issues to flag
 [tool.ruff.lint]
-# E: Error, F: Pyflakes, I: Isort, UP: Pyupgrade, B: Bugbear
-select = ["E", "F", "I", "UP", "B"]
+# E: Error, F: Pyflakes, I: Isort, UP: Pyupgrade, B: Bugbear, D: pydocstyle
+select = ["E", "F", "I", "UP", "B", "D"]
+extend-select = ["D213"]  # Put multiline summaries below the opening quotes
+ignore = ["D206"]  # The formatter controls docstring indentation
 fixable = ["ALL"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
 
 # Jupyter Notebook specific settings
 [tool.ruff.lint.per-file-ignores]

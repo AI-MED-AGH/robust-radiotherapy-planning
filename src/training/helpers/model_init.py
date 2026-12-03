@@ -1,3 +1,5 @@
+"""Initialize the MAISI VAE, discriminator, and rectified flow U-Net."""
+
 # NOTICE: This file utilizes configurations and pre-trained weights from: https://huggingface.co/nvidia/NV-Generate-CT
 # Licensed by NVIDIA Corporation under the NVIDIA Open Model License.
 
@@ -25,6 +27,7 @@ def vae_init(config: TrainingConfig) -> AutoencoderKlMaisi:
     -------
     AutoencoderKlMaisi
         The initialized and randomly weighted VAE model.
+
     """
     model = AutoencoderKlMaisi(**cast(dict[str, Any], config.vae_config))
     model.apply(lambda m: normal_init(m, std=config.init_std))
@@ -45,6 +48,7 @@ def discriminator_init(config: TrainingConfig) -> PatchDiscriminator:
     -------
     PatchDiscriminator
         The initialized Patch Discriminator model.
+
     """
     model = PatchDiscriminator(**cast(dict[str, Any], config.discriminator_config))
 
@@ -53,8 +57,9 @@ def discriminator_init(config: TrainingConfig) -> PatchDiscriminator:
 
 def unet_init(config: TrainingConfig) -> DiffusionModelUNetMaisi:
     """
-    Initialize the MAISI UNet Diffusion model, load pre-trained foundation weights,
-    and adapt the input layer convolution matrix to support expanded multi-channel conditions.
+    Initialize the MAISI diffusion U-Net from pretrained weights.
+
+    Adapt the input convolution to accept the expanded set of conditioning channels.
 
     Parameters
     ----------
@@ -74,8 +79,8 @@ def unet_init(config: TrainingConfig) -> DiffusionModelUNetMaisi:
     KeyError
         If required keys ('unet_state_dict' or 'conv_in.conv.weight') are missing from
         the checkpoint or the target model state dictionaries.
-    """
 
+    """
     model = DiffusionModelUNetMaisi(**cast(dict[str, Any], config.rflow_config))
 
     # Load the foundation model weights securely

@@ -1,3 +1,5 @@
+"""Paths and hyperparameters for preprocessing and model training."""
+
 # NOTICE: This file utilizes configurations and pre-trained weights from: https://huggingface.co/nvidia/NV-Generate-CT
 # Licensed by NVIDIA Corporation under the NVIDIA Open Model License.
 
@@ -209,6 +211,7 @@ class TrainingConfig:
     Output directories are automatically created during initialization.
     This class stores and validates configuration values only and does
     not load data or models.
+
     """
 
     # Input data
@@ -293,8 +296,7 @@ class TrainingConfig:
 
     def __post_init__(self) -> None:
         """
-        Initialize default model configurations, create output directories,
-        and validate basic pipeline settings.
+        Initialize model defaults, create output directories, and validate settings.
 
         This method is called automatically by the dataclass immediately after
         object creation.
@@ -311,8 +313,8 @@ class TrainingConfig:
 
         ValueError
             If settings are invalid.
-        """
 
+        """
         self._set_default_vae_config()
         self._set_default_discriminator_config()
         self._set_default_rflow_config()
@@ -329,8 +331,8 @@ class TrainingConfig:
         ------
         ValueError
             If inference settings are invalid.
-        """
 
+        """
         # Spatial settings
         if self.latent_scale <= 0:
             raise ValueError(f"The operational 'latent_scale' must be strictly positive, got: {self.latent_scale}")
@@ -416,10 +418,7 @@ class TrainingConfig:
             raise ValueError(f"'rflow_ema_decay' must be strictly inside (0.0, 1.0), got: {self.rflow_ema_decay}")
 
     def _create_output_dirs(self) -> None:
-        """
-        Create all output directories required by training.
-        """
-
+        """Create all output directories required by training."""
         self.processed_ct_dir_train.mkdir(parents=True, exist_ok=True)
         self.processed_ct_dir_val.mkdir(parents=True, exist_ok=True)
         self.latent_ct_dir_train.mkdir(parents=True, exist_ok=True)
@@ -430,10 +429,7 @@ class TrainingConfig:
         self.vae_checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
 
     def _set_default_vae_config(self) -> None:
-        """
-        Set default MAISI VAE configuration if no custom config was provided.
-        """
-
+        """Set default MAISI VAE configuration if no custom config was provided."""
         if self.vae_config is None:
             self.vae_config = {
                 "spatial_dims": 3,
@@ -456,11 +452,7 @@ class TrainingConfig:
             }
 
     def _set_default_discriminator_config(self) -> None:
-        """
-        Set default MAISI discriminator configuration if no custom config
-        was provided.
-        """
-
+        """Set the default MAISI discriminator configuration when no override is provided."""
         if self.discriminator_config is None:
             self.discriminator_config = {
                 "spatial_dims": 3,
@@ -472,11 +464,7 @@ class TrainingConfig:
             }
 
     def _set_default_rflow_config(self) -> None:
-        """
-        Set default MAISI rectified flow U-Net configuration if no custom config
-        was provided.
-        """
-
+        """Set the default MAISI rectified flow U-Net configuration when no override is provided."""
         if self.rflow_config is None:
             self.rflow_config = {
                 "spatial_dims": 3,
@@ -496,10 +484,7 @@ class TrainingConfig:
             }
 
     def _set_default_scheduler_config(self) -> None:
-        """
-        Set default scheduler configuration if no custom config was provided.
-        """
-
+        """Set default scheduler configuration if no custom config was provided."""
         if self.scheduler_config is None:
             self.scheduler_config = {
                 "num_train_timesteps": 1000,

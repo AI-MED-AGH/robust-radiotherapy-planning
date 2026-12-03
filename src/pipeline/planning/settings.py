@@ -1,3 +1,5 @@
+"""Configuration for OpenTPS robust dose calculation."""
+
 from __future__ import annotations
 
 import json
@@ -41,7 +43,7 @@ class OpenTPSSettings:
 
     scenario_sets : dict[str, list[int] | Literal["all"]]
         Named collections of generated variant indices used for optimization.
-        A list selects those positive indices; ``"all"`` selects every
+        A list selects those positive indices; `"all"` selects every
         available generated variant for that patient. An empty list selects only
         the planning CT.
         Set names must start with a letter or digit and contain only letters,
@@ -49,7 +51,7 @@ class OpenTPSSettings:
 
     couch_angles : list[float]
         Couch angle in degrees for each gantry angle. The list length must
-        match ``gantry_angles``.
+        match `gantry_angles`.
 
     oar_limits_gy : dict[int, float]
         Mapping from positive, non-target structure labels to maximum dose
@@ -91,6 +93,7 @@ class OpenTPSSettings:
     ValueError
         If required labels, angles, scenario selections, or numeric settings are
         invalid. See :meth:`validate` for the checks performed.
+
     """
 
     beam_model_path: Path
@@ -144,9 +147,9 @@ class OpenTPSSettings:
 
         ValueError
             If required settings are missing, an OAR label cannot be converted
-            to an integer, or settings fail ``validate`` checks.
-        """
+            to an integer, or settings fail `validate` checks.
 
+        """
         with path.open(encoding="utf-8") as stream:
             values = json.load(stream)
         if not isinstance(values, dict):
@@ -174,8 +177,8 @@ class OpenTPSSettings:
             If a planning value fails validation.
         TypeError, AttributeError
             If a setting has an incompatible type.
-        """
 
+        """
         if not self.beam_model_path.is_file():
             raise FileNotFoundError(f"OpenTPS beam model not found: {self.beam_model_path}")
         if not self.ct_calibration_dir.is_dir():

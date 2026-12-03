@@ -1,3 +1,5 @@
+"""Preprocess and save CT volumes for pipeline inference."""
+
 from pathlib import Path
 from typing import Any
 
@@ -36,8 +38,8 @@ def get_ct_preprocessing_transform(config: TestingConfig) -> Compose:
     -------
     transform : Compose
         MONAI preprocessing transform for CT images.
-    """
 
+    """
     return Compose(
         [
             LoadImaged(keys="image"),
@@ -98,8 +100,8 @@ def process_and_save_cts(
 
     ValueError
         If no CTs are found in the provided data list.
-    """
 
+    """
     if output_dir is None:
         output_dir = config.processed_ct_dir
 
@@ -186,8 +188,8 @@ def prepare_test_data(
 
     OSError
         If the processed CT output directory cannot be cleared.
-    """
 
+    """
     clear_directory_contents(config.processed_ct_dir)
 
     data_dict = create_data_split_dict(

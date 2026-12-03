@@ -1,3 +1,5 @@
+"""Save PyTorch tensors and checkpoints through a shared serialization helper."""
+
 import copy
 from pathlib import Path
 from typing import Any
@@ -24,8 +26,8 @@ def _snapshot(
         Dictionaries retain their keys and shallow-copied attributes, including
         model state dictionary metadata. Lists and tuples are rebuilt, and
         other leaves are returned by reference.
-    """
 
+    """
     if isinstance(value, torch.Tensor):
         return value.detach().cpu().clone()
 
@@ -63,8 +65,8 @@ def save_pt(value: Any, destination: str | Path) -> None:
     destination : str | Path
         Output file path (conventionally ending in `.pt`).
         For a path, the parent directory must already exist and and the existing file is overwritten.
-    """
 
+    """
     snapshot = _snapshot(value)
 
     torch.save(snapshot, destination)

@@ -1,3 +1,5 @@
+"""Run robust treatment-plan optimization and dose calculation through OpenTPS."""
+
 import copy
 import logging
 import os
@@ -47,7 +49,7 @@ class _BundledMCsquareConfig(MCsquareConfig):  # type: ignore[misc]
     Serialize OpenTPS settings with the bundled MCsquare template.
 
     The calculator supplies the settings and can still override them for each
-    calculation mode through the usual ``MCsquareConfig`` interface.
+    calculation mode through the usual `MCsquareConfig` interface.
     """
 
     def __init__(self, config: dict[str, Any], template: str) -> None:
@@ -61,8 +63,8 @@ class _BundledMCsquareConfig(MCsquareConfig):  # type: ignore[misc]
             subsequent beamlet and dose settings are included in the output.
         template : str
             Release template with uppercase placeholders for MCsquare settings.
-        """
 
+        """
         self.config = config
         self._template = template
 
@@ -82,8 +84,8 @@ class _BundledMCsquareConfig(MCsquareConfig):  # type: ignore[misc]
         ------
         KeyError
             If the configuration has no value for a template placeholder.
-        """
 
+        """
         values = {
             key.upper(): " ".join(map(str, value)) if np.ndim(value) > 0 else str(value)
             for key, value in self.config.items()
@@ -117,8 +119,8 @@ class _OpenTPS301Calculator(MCsquareDoseCalculator):  # type: ignore[misc]
         OSError
             If a working directory cannot be created or the fallback template
             is needed and cannot be read.
-        """
 
+        """
         super().__init__()
         self._mcsquare_threads = mcsquare_threads
         self.simulationDirectory = str(simulation_dir)
@@ -144,8 +146,8 @@ class _OpenTPS301Calculator(MCsquareDoseCalculator):  # type: ignore[misc]
         MCsquareConfig
             Configuration with the worker's thread count and a template
             suitable for writing MCsquare input files.
-        """
 
+        """
         config = super()._generalMCsquareConfig
         config["Num_Threads"] = self._mcsquare_threads
         if self._bundled_template is None:
@@ -165,12 +167,12 @@ class _OpenTPS301Calculator(MCsquareDoseCalculator):  # type: ignore[misc]
         ------
         PermissionError
             If a copied Linux binary cannot be executed, for example when the
-            simulation directory is on a filesystem mounted with ``noexec``.
+            simulation directory is on a filesystem mounted with `noexec`.
         OSError
             If simulation files cannot be prepared or the executable permissions
             cannot be read or updated.
-        """
 
+        """
         super()._writeFilesToSimuDir()
         if platform.system() != "Linux":
             return
@@ -227,8 +229,8 @@ class _OpenTPS301Calculator(MCsquareDoseCalculator):  # type: ignore[misc]
         ValueError
             If plan preparation changes the spot count, the sparse dose header
             disagrees with the plan or scoring grid, or the binary is invalid.
-        """
 
+        """
         n_voxels = int(np.prod(ct.gridSize))
         n_spots = plan.numberOfSpots
 
@@ -277,6 +279,7 @@ class _ObjectiveDoseFidelity(DoseFidelity):  # type: ignore[misc]
     function : WeightedSum
         Weighted structure objectives with masks indexed to the matrix rows.
         The planning backend assigns this after construction.
+
     """
 
     def computeFidelityGradient(self, x: Any, dose: Any, dDdx: Any) -> Any:
@@ -297,6 +300,7 @@ class _ObjectiveDoseFidelity(DoseFidelity):  # type: ignore[misc]
         -------
         numpy.ndarray
             Gradient of the weighted objective, in plan spot order.
+
         """
         return dDdx @ self.function.grad(x, dose=dose, return_dfdD=True)
 
@@ -334,6 +338,7 @@ class OpenTPSBackend:
     PyTorch on Windows. Callers supply validated settings and axis-aligned
     images with masks on their corresponding anatomical grids. The locked
     OpenTPS 3.0.1 release uses a compatibility subclass of the MCsquare calculator.
+
     """
 
     def __init__(self, settings: OpenTPSSettings, simulation_dir: Path) -> None:
@@ -344,7 +349,7 @@ class OpenTPSBackend:
         ----------
         settings : OpenTPSSettings
             Previously validated settings containing machine calibration and beam
-            model paths. This constructor does not call ``settings.validate``.
+            model paths. This constructor does not call `settings.validate`.
 
         simulation_dir : Path
             Working directory created for MCsquare and assigned as an absolute path.
@@ -359,8 +364,8 @@ class OpenTPSBackend:
         ------
         RuntimeError
             If the installed OpenTPS Core version differs from 3.0.1.
-        """
 
+        """
         installed_version = version("opentps-core")
         if installed_version != "3.0.1":
             raise RuntimeError(f"OpenTPS dose generation requires opentps-core==3.0.1. Found {installed_version}.")
@@ -390,20 +395,20 @@ class OpenTPSBackend:
 
         target : Any
             OpenTPS ROIMask describing the target used to place spots, with
-            geometry compatible with ``ct``.
+            geometry compatible with `ct`.
 
         Returns
         -------
         plan : Any
-            OpenTPS proton plan after ``simplify(threshold=None)``. Its spot
+            OpenTPS proton plan after `simplify(threshold=None)`. Its spot
             intensities have not yet been optimized by this backend.
 
         Raises
         ------
         ValueError
             If the resulting plan contains no proton spots.
-        """
 
+        """
         design = ProtonPlanDesign()
         design.ct = ct
         design.calibration = self.calibration
@@ -429,14 +434,14 @@ class OpenTPSBackend:
         Parameters
         ----------
         ct : Any
-            OpenTPS image supplying ``origin``, ``spacing``, and ``gridSize``.
+            OpenTPS image supplying `origin`, `spacing`, and `gridSize`.
 
         Returns
         -------
         None
             Updates the shared calculator in place; no dose is calculated.
-        """
 
+        """
         self.calculator.scoringOrigin = ct.origin
         self.calculator.scoringVoxelSpacing = ct.spacing
         self.calculator.scoringGridSize = ct.gridSize
@@ -457,11 +462,11 @@ class OpenTPSBackend:
 
         masks : dict[int, nibabel.spatialimages.SpatialImage]
             Anatomy-specific binary masks keyed by structure label. Must include
-            the configured target and every configured OAR, aligned with ``image``.
+            the configured target and every configured OAR, aligned with `image`.
 
         plan : Any
             OpenTPS proton plan defining the same ordered spots used for every
-            scenario passed to ``optimize``.
+            scenario passed to `optimize`.
 
         name : str
             Identifier assigned to the OpenTPS CT and used in diagnostic errors.
@@ -476,14 +481,14 @@ class OpenTPSBackend:
         Raises
         ------
         KeyError
-            If a required structure label is absent from ``masks``.
+            If a required structure label is absent from `masks`.
 
         ValueError
             If the beamlet file has invalid dose coefficients or disagrees with
             the scoring dimensions, voxel spacing, or spot count, or a required
             converted structure mask is empty.
-        """
 
+        """
         ct = opentps_image(image, self.CTImage, name=name)
         self.set_grid(ct)
         self.calculator.nbPrimaries = self.settings.beamlet_primaries
@@ -544,8 +549,8 @@ class OpenTPSBackend:
             If a required structure label is missing.
         ValueError
             If a required structure mask is empty after conversion.
-        """
 
+        """
         objectives = WeightedSum()
         # The optimizer uses the first objective's target mask to scale initial MUs
         limits = {self.settings.target_label: self.settings.prescription_gy, **self.settings.oar_limits_gy}
@@ -577,21 +582,21 @@ class OpenTPSBackend:
             beamlet matrices. The input plan is not modified.
 
         scenarios : list[Any]
-            Non-empty list of DoseFidelity objects returned by ``scenario``.
+            Non-empty list of DoseFidelity objects returned by `scenario`.
             The first should represent the planning anatomy and must have its
-            target objective first, as constructed by ``scenario``.
+            target objective first, as constructed by `scenario`.
 
         Returns
         -------
         optimized : Any
-            Deep copy of the input plan with optimized ``spotMUs``. No final
+            Deep copy of the input plan with optimized `spotMUs`. No final
             simplification is performed, preserving beamlet column correspondence.
 
         optimization : dict[str, Any]
-            Solver report containing ``objective`` (final worst-case penalty),
-            ``iterations`` (iteration count), ``message`` (termination text),
-            and ``converged`` (whether SciPy reported success). A valid iterate
-            at the iteration limit is returned with ``converged`` set to false.
+            Solver report containing `objective` (final worst-case penalty),
+            `iterations` (iteration count), `message` (termination text),
+            and `converged` (whether SciPy reported success). A valid iterate
+            at the iteration limit is returned with `converged` set to false.
 
         Raises
         ------
@@ -607,8 +612,8 @@ class OpenTPSBackend:
         Scenario objects are evaluated in place and retain dose/objective state.
         Solver success does not guarantee that every clinical dose limit is met;
         OAR limits and target prescription are represented by soft penalties.
-        """
 
+        """
         # Every scenario receives the same MU vector; the largest scenario penalty drives optimization
         objective = RobustWorstCase(nScenarios=len(scenarios))
         objective.robustFunctions = scenarios
@@ -645,8 +650,8 @@ class OpenTPSBackend:
             gradient : numpy.ndarray
                 Float64 gradient of the currently selected worst scenario with respect
                 to spot MUs, as supplied by OpenTPS.
-            """
 
+            """
             # Recalculate scenario penalties and select the worst anatomy for these candidate MU
             value = float(objective.eval(weights))
             # Evaluate first: grad() uses the worst scenario and dose state selected by eval()
@@ -707,20 +712,20 @@ class OpenTPSBackend:
         Returns
         -------
         None
-            Runs MCsquare with ``settings.dose_primaries`` and writes dose values
+            Runs MCsquare with `settings.dose_primaries` and writes dose values
             in Gy with a NIfTI world affine. The shared calculator retains this
             CT's scoring grid and final-dose particle count.
 
         Raises
         ------
         ValueError
-            If the calculated dose fails ``dose_to_nifti`` validation, including
+            If the calculated dose fails `dose_to_nifti` validation, including
             non-finite, negative, entirely zero, or rotated dose grids.
 
         OSError
             If the output file cannot be written.
-        """
 
+        """
         ct = opentps_image(image, self.CTImage, name=path.stem)
         self.set_grid(ct)
         self.calculator.nbPrimaries = self.settings.dose_primaries

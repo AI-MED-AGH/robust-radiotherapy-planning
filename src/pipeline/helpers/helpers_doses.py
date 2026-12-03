@@ -1,3 +1,5 @@
+"""Load, align, and compare dose volumes and structure masks."""
+
 import glob
 import logging
 from dataclasses import dataclass
@@ -45,8 +47,8 @@ class DoseComparisonData:
     Store loaded data and status messages for one dose comparison.
 
     Dose and label tensors are loaded on CPU; the metric loop moves only the
-    current comparison to its configured device. A fatal ``warning`` skips the
-    comparison, while ``info_message`` and ``nonfatal_warning`` are reported and
+    current comparison to its configured device. A fatal `warning` skips the
+    comparison, while `info_message` and `nonfatal_warning` are reported and
     metric calculation continues when the required dose tensors are available.
 
     Attributes
@@ -58,26 +60,26 @@ class DoseComparisonData:
         File containing the reference dose map.
 
     pred_dose : torch.Tensor | None
-        Predicted dose on CPU, or ``None`` when loading failed or the dose grids
+        Predicted dose on CPU, or `None` when loading failed or the dose grids
         are incompatible.
 
     ref_dose : torch.Tensor | None
-        Reference dose on CPU, or ``None`` when loading failed or the dose grids
+        Reference dose on CPU, or `None` when loading failed or the dose grids
         are incompatible.
 
     ref_label_map : torch.Tensor | None
         Reference structure labels on CPU, used for structure-specific metrics;
-        ``None`` when unavailable.
+        `None` when unavailable.
 
     pred_masks : dict[int, torch.Tensor] | None
-        Predicted-anatomy masks on CPU, keyed by structure label; ``None`` when
+        Predicted-anatomy masks on CPU, keyed by structure label; `None` when
         no predicted structure masks are available.
 
     pred_structure_source : str
-        Description of where predicted-anatomy masks came from, or ``"none"``.
+        Description of where predicted-anatomy masks came from, or `"none"`.
 
     ref_structure_source : str
-        Description of where reference structure labels came from, or ``"none"``.
+        Description of where reference structure labels came from, or `"none"`.
 
     info_message : str | None
         Informational message to report while still evaluating available data.
@@ -88,6 +90,7 @@ class DoseComparisonData:
     warning : str | None
         Fatal comparison warning; when present, the evaluator records it and
         skips this comparison.
+
     """
 
     pred_path: Path
@@ -116,8 +119,8 @@ def normalised_image_key(path: Path) -> str:
     -------
     key : str
         Filename without `.nii.gz`, `.nii`, or `.pt` suffix.
-    """
 
+    """
     name = path.name
     for suffix in (".nii.gz", ".nii", ".pt"):
         if name.endswith(suffix):
@@ -141,8 +144,8 @@ def _structure_path_for_dose(dose_path: Path, config: TestingConfig) -> Path:
     -------
     structure_path : Path
         Expected NIfTI label-map path for the same patient/fraction.
-    """
 
+    """
     # Dose and structure files share the patient/scenario stem even when their
     # extensions differ, so the normalized dose name is also the label-map key
     patient_id = extract_patient_id(dose_path)
@@ -166,8 +169,8 @@ def get_dose_transform(config: TestingConfig) -> Compose:
     -------
     transform : Compose
         MONAI dictionary transform that returns a float dose tensor.
-    """
 
+    """
     # Apply only geometric operations: unlike CT preprocessing, dose values
     # must remain in physical units (normally Gy) for clinical interpretation
     return Compose(
@@ -203,8 +206,8 @@ def _load_nifti_dose(path: Path, transform: Compose) -> torch.Tensor:
     -------
     dose : torch.Tensor
         CPU float tensor with shape matching the pipeline target grid.
-    """
 
+    """
     transformed = transform({"dose": str(path)})
     dose_meta: MetaTensor = transformed["dose"]
     # Drop MONAI metadata and the singleton channel before caching on CPU
@@ -212,7 +215,8 @@ def _load_nifti_dose(path: Path, transform: Compose) -> torch.Tensor:
 
 
 def masked_dose_values(dose: torch.Tensor | np.ndarray, mask: torch.Tensor | np.ndarray) -> torch.Tensor:
-    """Select dose values belonging to a binary structure mask.
+    """
+    Select dose values belonging to a binary structure mask.
 
     The dose is converted to a detached floating-point tensor without changing
     the device of an existing tensor. The mask is converted to Boolean on that
@@ -225,7 +229,7 @@ def masked_dose_values(dose: torch.Tensor | np.ndarray, mask: torch.Tensor | np.
         Dose distribution in physical dose units, normally Gy.
 
     mask : torch.Tensor | np.ndarray
-        Binary mask whose shape must exactly match ``dose``. Nonzero values are
+        Binary mask whose shape must exactly match `dose`. Nonzero values are
         treated as foreground.
 
     Returns
@@ -237,9 +241,9 @@ def masked_dose_values(dose: torch.Tensor | np.ndarray, mask: torch.Tensor | np.
     Raises
     ------
     ValueError
-        If ``dose`` and ``mask`` have different shapes.
-    """
+        If `dose` and `mask` have different shapes.
 
+    """
     dose_t = torch.as_tensor(dose).detach().float()
     mask_t = torch.as_tensor(mask, device=dose_t.device).bool()
     if dose_t.shape != mask_t.shape:
@@ -264,8 +268,8 @@ def masked_error_metrics_from_values(pred_values: torch.Tensor, ref_values: torc
     metrics : tuple[float, float]
         Pair containing masked voxel MAE and RMSE. Empty inputs return
         `(nan, nan)`.
-    """
 
+    """
     if pred_values.numel() == 0:
         return float("nan"), float("nan")
 
@@ -305,8 +309,8 @@ def metric_row(
     row : dict[str, Any]
         CSV-ready metric row containing values and signed/absolute
         differences.
-    """
 
+    """
     return {
         **base,
         "metric": metric_name,
@@ -331,8 +335,8 @@ def generated_ct_lookup(config: TestingConfig) -> dict[str, Path]:
     lookup : dict[str, Path]
         Mapping from normalized generated CT filename to path. An empty lookup
         is returned when the generated CT directory is not available.
-    """
 
+    """
     if not config.generated_ct_dir.exists():
         return {}
 
@@ -360,8 +364,8 @@ def _planning_ct_path_for_patient(patient_id: str, config: TestingConfig) -> Pat
     -------
     path : Path | None
         Planning CT tensor path, or `None` when it cannot be found.
-    """
 
+    """
     candidates = sorted(
         Path(path)
         for path in glob.glob(str(config.processed_ct_dir / patient_id / "*.pt"), recursive=True)
@@ -408,8 +412,8 @@ def load_dose_distribution(path: Path, transform: Compose) -> torch.Tensor:
     ValueError
         If the file suffix is unsupported, the tensor is not 3D, the tensor is
         empty, or dose values contain NaN/inf.
-    """
 
+    """
     # Tensor outputs are already on the evaluation grid; NIfTI inputs need the
     # shared geometric transform used to align dose and structure volumes
     if path.name.endswith(".pt"):
@@ -440,7 +444,7 @@ def collect_single_dose_per_patient(dose_dir: Path, *, planning_only: bool) -> d
     :func:`extract_patient_id`. The helper enforces a one-dose-per-patient
     contract and returns individual paths rather than lists of scenario paths.
 
-    When ``planning_only`` is true, files without the ``fraction_1_`` planning
+    When `planning_only` is true, files without the `fraction_1_` planning
     marker are ignored. This is intended for clinical planning-dose discovery:
     follow-up fractions may coexist in the same directory but do not make the
     planning dose ambiguous. When it is false, every supported file is treated
@@ -466,13 +470,13 @@ def collect_single_dose_per_patient(dose_dir: Path, *, planning_only: bool) -> d
     Raises
     ------
     FileNotFoundError
-        If ``dose_dir`` does not exist.
+        If `dose_dir` does not exist.
 
     ValueError
         If the recursive search finds no relevant dose files, or if more than
         one retained file resolves to the same patient ID.
-    """
 
+    """
     if not dose_dir.exists():
         raise FileNotFoundError(f"Dose directory does not exist: {dose_dir}")
 
@@ -509,10 +513,10 @@ def contains_dose_files(directory: Path) -> bool:
     Returns
     -------
     contains_dose : bool
-        ``True`` when at least one ``.nii``, ``.nii.gz``, or ``.pt`` file is
-        present; otherwise, ``False``. A missing directory returns ``False``.
-    """
+        `True` when at least one `.nii`, `.nii.gz`, or `.pt` file is
+        present; otherwise, `False`. A missing directory returns `False`.
 
+    """
     return directory.exists() and any(
         path.is_file() and path.name.endswith((".nii", ".nii.gz", ".pt")) for path in directory.rglob("*")
     )
@@ -540,10 +544,10 @@ def planning_masks_for_dose(
     Returns
     -------
     masks : dict[int, torch.Tensor] | None
-        Binary masks keyed by configured label, or ``None`` when the matching
+        Binary masks keyed by configured label, or `None` when the matching
         structure file is unavailable.
-    """
 
+    """
     structure_path = _structure_path_for_dose(dose_path, config)
     if not structure_path.exists():
         logger.warning("Skipping planning-structure dose metrics: missing %s", structure_path)
@@ -572,7 +576,7 @@ def write_scenario_outputs(rows: list[dict[str, Any]], config: TestingConfig, st
     Returns
     -------
     None
-        CSV files are written under ``config.metrics_dir``. Empty inputs are
+        CSV files are written under `config.metrics_dir`. Empty inputs are
         logged and produce no files.
 
     Raises
@@ -580,8 +584,8 @@ def write_scenario_outputs(rows: list[dict[str, Any]], config: TestingConfig, st
     ValueError
         If non-empty input rows omit columns required for the scenario
         summary.
-    """
 
+    """
     if not rows:
         logger.warning("Skipping %s: no valid dose/anatomy scenarios", stem)
         return
@@ -616,7 +620,7 @@ def write_smoke_test_outputs(rows: list[dict[str, Any]], config: TestingConfig) 
     -------
     None
         Detailed and summary CSV files are written under
-        ``config.metrics_dir``. Relative differences are undefined when the
+        `config.metrics_dir`. Relative differences are undefined when the
         original value is zero.
 
     Raises
@@ -627,8 +631,8 @@ def write_smoke_test_outputs(rows: list[dict[str, Any]], config: TestingConfig) 
     pandas.errors.MergeError
         If more than one original-anatomy row exists for the same patient,
         structure label, and metric.
-    """
 
+    """
     if not rows:
         logger.warning("Skipping base dose smoke test: no valid dose/anatomy scenarios")
         return
@@ -697,12 +701,12 @@ def select_dose_for_anatomy(
     -------
     tuple[Path | None, str]
         Selected dose path and its source label. The label is
-        ``clinical_fraction_1`` when forced, ``{dose_source}_patient_dose``
-        for a patient dose, ``clinical_fraction_1_fallback`` for the clinical
-        fallback, or ``none`` when neither path is available. A forced clinical
-        selection can return a ``None`` path.
-    """
+        `clinical_fraction_1` when forced, `{dose_source}_patient_dose`
+        for a patient dose, `clinical_fraction_1_fallback` for the clinical
+        fallback, or `none` when neither path is available. A forced clinical
+        selection can return a `None` path.
 
+    """
     if force_clinical:
         return clinical_path, "clinical_fraction_1"
 
@@ -771,8 +775,8 @@ def warp_planning_masks_for_predicted_dose(
         Warped masks keyed by structure label, a source description, an
         optional info message, and an optional warning. `None` masks mean no
         generated-space structure could be produced.
-    """
 
+    """
     if not config.use_dose_structure_warping:
         # Returning no predicted masks tells the comparison caller to use the
         # reference masks on the shared grid instead
@@ -936,8 +940,8 @@ def load_dose_comparison_data(
     result : DoseComparisonData
         CPU-loaded comparison data, or a result containing a warning when the
         comparison should be skipped.
-    """
 
+    """
     # Predicted doses are unique per pair, whereas a reference is commonly
     # reused by several generated scenarios and therefore benefits from caching.
     pred_dose = load_dose_distribution(pred_path, dose_transform)

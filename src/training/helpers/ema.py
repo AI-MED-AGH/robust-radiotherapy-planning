@@ -1,3 +1,5 @@
+"""Exponential moving averages for model weights."""
+
 import copy
 from typing import cast
 
@@ -29,9 +31,11 @@ class EMA:
 
     ValueError
         If `decay` is not within the range (0.0, 1.0).
+
     """
 
     def __init__(self, model: torch.nn.Module, decay: float) -> None:
+        """Initialize the shadow model and set the averaging decay."""
         if not isinstance(model, torch.nn.Module):
             raise TypeError(f"Expected model to be a torch.nn.Module, but got {type(model).__name__}")
 
@@ -67,8 +71,8 @@ class EMA:
         ------
         ValueError
             If the provided model architecture keys do not match the tracked EMA weights.
-        """
 
+        """
         # Always extract the underlying raw model to strip any DDP 'module.' prefixes
         current_raw_model = cast(torch.nn.Module, model.module if hasattr(model, "module") else model)
 
@@ -89,8 +93,9 @@ class EMA:
 
     def apply_shadow(self, model: torch.nn.Module) -> None:
         """
-        In-place overwrite the active model parameters with the internal EMA shadow weights.
-        The original parameters are cached inside a backup repository.
+        Replace the active model parameters in place with the EMA shadow weights.
+
+        Cache the original parameters so they can be restored.
 
         Parameters
         ----------
@@ -104,8 +109,8 @@ class EMA:
 
         KeyError
             If a parameter name in the active model cannot be found in the tracked EMA model.
-        """
 
+        """
         if self.backup:
             raise RuntimeError(
                 "A shadow weight backup already exists. You must call restore() before calling apply_shadow() again"
@@ -143,6 +148,7 @@ class EMA:
 
         KeyError
             If an active model parameter that requires gradients is missing from the backup registry.
+
         """
         if not self.backup:
             raise RuntimeError(

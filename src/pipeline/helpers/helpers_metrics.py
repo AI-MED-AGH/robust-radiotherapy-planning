@@ -1,3 +1,5 @@
+"""Tensor preparation, caching, and device selection for image metrics."""
+
 import logging
 from pathlib import Path
 from typing import Protocol, cast
@@ -21,19 +23,19 @@ class LPIPSModel(Protocol):
         Parameters
         ----------
         pred : torch.Tensor
-            Predicted images with shape ``(N, C, H, W)`` and values in the
+            Predicted images with shape `(N, C, H, W)` and values in the
             range expected by the configured LPIPS model.
 
         ref : torch.Tensor
-            Reference images with the same shape and value range as ``pred``.
+            Reference images with the same shape and value range as `pred`.
 
         Returns
         -------
         torch.Tensor
             Perceptual distance values produced by the LPIPS model, normally
             one value per input-image pair.
-        """
 
+        """
         ...
 
 
@@ -43,23 +45,23 @@ def build_lpips_model(config: TestingConfig) -> LPIPSModel | None:
 
     LPIPS is an optional dependency used only when perceptual metrics are
     enabled. If LPIPS is disabled in the configuration, this function returns
-    ``None`` without importing the package. If the package is unavailable, the
+    `None` without importing the package. If the package is unavailable, the
     function disables LPIPS on the provided configuration object and returns
-    ``None`` so the rest of evaluation can continue.
+    `None` so the rest of evaluation can continue.
 
     Parameters
     ----------
     config : TestingConfig
         Pipeline configuration containing LPIPS settings, including
-        ``use_lpips``, ``lpips_net``, and ``device``.
+        `use_lpips`, `lpips_net`, and `device`.
 
     Returns
     -------
     lpips_model : LPIPSModel | None
-        Initialized LPIPS model in evaluation mode, or ``None`` when LPIPS is
+        Initialized LPIPS model in evaluation mode, or `None` when LPIPS is
         disabled or unavailable.
-    """
 
+    """
     if not config.use_lpips:
         return None
 
@@ -87,8 +89,8 @@ def _default_metric_device() -> torch.device:
     -------
     torch.device
         CUDA device when CUDA is available; otherwise CPU.
-    """
 
+    """
     if torch.cuda.is_available():
         return torch.device("cuda")
 
@@ -113,8 +115,8 @@ def resolve_metric_device(*values: torch.Tensor | np.ndarray) -> torch.device:
     -------
     torch.device
         Device on which metric tensors should be created or moved.
-    """
 
+    """
     cpu_device: torch.device | None = None
     for value in values:
         if isinstance(value, torch.Tensor) and value.device.type != "cpu":
@@ -139,15 +141,15 @@ def as_metric_tensor(value: torch.Tensor | np.ndarray, device: torch.device | st
         Input image or volume used by metric calculations.
 
     device : torch.device | str | None, optional
-        Device to move the returned tensor to. If ``None``, tensors stay on
+        Device to move the returned tensor to. If `None`, tensors stay on
         their current device and NumPy arrays use the default metric device.
 
     Returns
     -------
     torch.Tensor
         Detached float tensor suitable for metric calculations.
-    """
 
+    """
     target_device = torch.device(device) if device is not None else None
 
     if isinstance(value, np.ndarray):
@@ -180,8 +182,8 @@ def validate_3d_pair(pred: torch.Tensor, ref: torch.Tensor) -> None:
     ValueError
         If either tensor is empty, not 3D, shape-mismatched, or contains NaN
         or infinite values.
-    """
 
+    """
     if pred.numel() == 0:
         raise ValueError("`pred` cannot be empty")
 
@@ -226,9 +228,9 @@ def cache_patient_cts(
     Returns
     -------
     dict[Path, torch.Tensor]
-        Mapping from each input path to its loaded HU tensor on ``device``.
-    """
+        Mapping from each input path to its loaded HU tensor on `device`.
 
+    """
     return {path: load_hu_tensor(path, config=config, device=device) for path in paths}
 
 
@@ -268,8 +270,8 @@ def evenly_spaced_slices_for_lpips(
         If `arr` contains NaN or infinite values.
         If `arr` is not normalized to [0, 1].
         If `max_slices` is less than 1.
-    """
 
+    """
     arr_t = as_metric_tensor(arr)
 
     if arr_t.numel() == 0:
