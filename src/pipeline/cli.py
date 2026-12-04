@@ -4,10 +4,10 @@ import argparse
 from pathlib import Path
 
 from src.pipeline.config import TestingConfig
-from src.pipeline.data.prepare_test_data import prepare_test_data
+from src.pipeline.data.ct_preprocessing import prepare_test_data
 from src.pipeline.evaluation.metrics import evaluate_doses, evaluate_generated_cts
-from src.pipeline.inference.encode_data import encode_data
-from src.pipeline.inference.run_generation import run_generation
+from src.pipeline.inference.ct_generation import run_generation
+from src.pipeline.inference.data_encoding import encode_data
 from src.pipeline.planning.robust_doses import generate_robust_doses
 from src.pipeline.stages import PIPELINE_STAGES, PipelineStage
 

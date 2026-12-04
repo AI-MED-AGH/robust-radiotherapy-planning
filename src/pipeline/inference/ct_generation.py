@@ -23,7 +23,7 @@ from src.data_utils import sliding_window_inference
 from src.pca_registration import invert_dvf, warp_field_with_dvf
 from src.pipeline.config import TestingConfig
 from src.pipeline.helpers.helpers_general import clean_pipeline_memory, clear_directory_contents, load_tensor
-from src.pipeline.inference.encode_data import load_vae_model
+from src.pipeline.inference.data_encoding import load_vae_model
 from src.tensor_io import save_pt
 
 
