@@ -23,7 +23,7 @@ class LoadProcessedTensord(MapTransform):
     Assumptions:
     - Input files are `.pt` tensors.
     - Each file contains one processed CT.
-    - The tensor was created by `prepare_test_data.py`.
+    - The tensor was created by `ct_preprocessing.py`.
     - The dictionary contains keys listed in `self.keys`.
 
     Parameters
