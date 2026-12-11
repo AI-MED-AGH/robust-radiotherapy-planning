@@ -5,13 +5,10 @@
 - **Input pairs**: `(first_fraction_CT, n-th_fraction_CT)` where n ranges from 2 to typically 30.
 - **Conditional variable**: First fraction CT scan.
 - **Target**: Learn probability distribution of anatomical variants matching real n-th fraction CTs.
-- **Data creation**: Generated using `train_test_data_split.py` script.
 
 ## Data Organization
 
-### Sample Data Notice
-
-**Important**: The files in the `src/data/` folder are **downsized samples** from the original dataset due to GitHub size limitations. The sample data demonstrates the repository structure and format but may not be suitable for full model training.
+Supply a local dataset in `dataset/` at the repository root. This directory is excluded from version control.
 
 ### Data Format and Origin
 
@@ -39,8 +36,8 @@ Contains 3D segmentation images for:
 
 ## Data Splitting
 
-Data splitting is performed through the use of the `train_test_data_split.py` script:
+Use [`create_data_split_dict`](../src/data_utils.py) to generate patient-level splits.
 
 - **Train/Test split**: Per-patient assignment (prevents data leakage). The ratio of train to test is 80/20.
 - **Cross-validation**: Train data further split into 5 folds (per-patient).
-- **Split assignments**: Generated in `dataset/data_dict.json`.
+- **Split assignments**: The helper saves them to `dataset/data_dict.json` by default. Training reads this file, and the evaluation pipeline's preparation stage computes its split in memory.
