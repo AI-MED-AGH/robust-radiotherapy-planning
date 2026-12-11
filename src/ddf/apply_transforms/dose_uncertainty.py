@@ -9,8 +9,8 @@ import SimpleITK as sitk
 from skimage.transform import resize
 
 # Config
-DATA_FILE = "src/data_full/data_dict.json"
-DATA_DIR = "src/data_full/DOSES"
+DATA_FILE = "dataset/data_dict.json"
+DATA_DIR = "dataset/DOSES"
 
 SAVE_DIR = "RESULTS/DEFORMATIONS/APPLY_TRANSFORMS"
 DOSE_FILE = "dose_stats.txt"
