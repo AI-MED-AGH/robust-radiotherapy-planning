@@ -4,7 +4,7 @@ __pycache__/
 # Ignore the data and results directories
 /dataset/
 /src/pipeline/weights/
-/RESULTS/
+/results/
 
 # Ignore files related to project setup
 /build/
