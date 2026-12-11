@@ -20,7 +20,7 @@ class TrainingConfig:
     -----------
     - This class lives inside the `src/` package.
     - Full CT data is stored in:
-        src/data_full/CT/Patient_x/...
+        dataset/CT/Patient_x/...
     - Each patient folder contains longitudinal CT fractions:
         Patient_<id>_fraction_1_.nii.gz
         Patient_<id>_fraction_2_.nii.gz
@@ -215,7 +215,7 @@ class TrainingConfig:
     """
 
     # Input data
-    data_dict_path: Path = Path("src/data_full/data_dict.json")
+    data_dict_path: Path = Path("dataset/data_dict.json")
     data_min: int = -1000
     data_max: int = 1500
 

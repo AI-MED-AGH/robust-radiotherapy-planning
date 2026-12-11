@@ -2,7 +2,7 @@
 __pycache__/
 
 # Ignore the data and results directories
-/src/data_full/
+/dataset/
 /src/pipeline/weights/
 /RESULTS/
 

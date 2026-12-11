@@ -29,7 +29,7 @@ class TestingConfig:
     -----------
     - This class lives inside the `src/` package.
     - Full CT data is stored in:
-        src/data_full/CT/Patient_x/...
+        dataset/CT/Patient_x/...
     - Each patient folder contains longitudinal CT fractions:
         Patient_<id>_fraction_1_.nii.gz
         Patient_<id>_fraction_2_.nii.gz
@@ -286,7 +286,7 @@ class TestingConfig:
 
     # Derived paths are assigned in __post_init__ before validation.
     # Data paths
-    data_root: Path = Path("src/data_full")
+    data_root: Path = Path("dataset")
     ct_root: Path = field(init=False)
     structures_root: Path = field(init=False)
     dose_root: Path = field(init=False)

@@ -73,7 +73,7 @@ def create_data_split_dict(
 
     Assumptions:
     - This function lives in a Python file somewhere inside `src/`
-    - Data is stored in `src/data_full/CT/Patient_x/...`
+    - Data is stored in `dataset/CT/Patient_x/...`
     - Each patient folder contains:
         Patient_<id>_fraction_1_.nii.gz
         Patient_<id>_fraction_2_.nii.gz
@@ -103,10 +103,10 @@ def create_data_split_dict(
         Number of cross-validation folds.
     data_root : Path | None
         Path to CT data folder. If None, defaults to:
-        <src>/data_full/CT
+        `dataset/CT` at the repository root.
     output_json : Path | None
         Path to output JSON file. If None, defaults to:
-        <src>/data_full/data_dict_encoder.json
+        `dataset/data_dict.json` at the repository root.
     blacklist : list[str] | None
         A list of file names to not add to the output if encountered. Assumed to not include planning CTs.
         Defaults to a predefined list.
@@ -132,11 +132,12 @@ def create_data_split_dict(
     if src_root.name != "src":
         raise FileNotFoundError("Could not locate the 'src' directory relative to this file")
 
+    dataset_root = src_root.parent / "dataset"
     if data_root is None:
-        data_root = src_root / "data_full" / "CT"
+        data_root = dataset_root / "CT"
 
     if output_json is None:
-        output_json = src_root / "data_full" / "data_dict.json"
+        output_json = dataset_root / "data_dict.json"
 
     if blacklist is None:
         blacklist = [

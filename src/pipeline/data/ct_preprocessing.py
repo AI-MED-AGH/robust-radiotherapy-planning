@@ -148,7 +148,7 @@ def prepare_test_data(
 
     Assumptions:
     - Data is stored in:
-        src/data_full/CT/Patient_x/...
+        dataset/CT/Patient_x/...
     - Each patient folder contains:
         Patient_<id>_fraction_1_.nii.gz
         Patient_<id>_fraction_2_.nii.gz
