@@ -294,7 +294,7 @@ class TestingConfig:
     opentps_config_path: Path = field(init=False)
 
     # Output paths
-    output_root: Path = Path("RESULTS/TESTING")
+    output_root: Path = Path("results/testing")
     evaluation_split: Literal["test", "val"] = "test"
     validation_fold: int = 0
 
