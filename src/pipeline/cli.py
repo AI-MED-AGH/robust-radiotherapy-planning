@@ -327,7 +327,7 @@ def build_config(args: argparse.Namespace) -> TestingConfig:
     for attribute in (
         "opentps_config_path",
         "generated_ct_dir",
-        "atlas-dvf-dir",
+        "atlas_dvf_dir",
         "predicted_dose_dir",
         "warped_structure_cache_dir",
         "dose_root",
