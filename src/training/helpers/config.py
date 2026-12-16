@@ -29,7 +29,7 @@ class TrainingConfig:
     - Training is performed on scans processed to have fixed image size and a range of [0, 1].
     These are saved in float32 (important due to precision needs) to .pt files.
     - MAISI model weights are stored in (the resulting ones and the ones used for warm starting):
-        RESULTS/weights/
+        results/weights/
 
     DL Pipeline stages
     ---------------
@@ -220,18 +220,18 @@ class TrainingConfig:
     data_max: int = 1500
 
     # Directories for outputs
-    processed_ct_dir_train: Path = Path("RESULTS/TRAINING/processed_ct/train")
-    processed_ct_dir_val: Path = Path("RESULTS/TRAINING/processed_ct/val")
-    latent_ct_dir_train: Path = Path("RESULTS/TRAINING/latents/train")
-    latent_ct_dir_val: Path = Path("RESULTS/TRAINING/latents/val")
-    dvf_dir_train: Path = Path("RESULTS/TRAINING/dvfs/train")
-    pca_model_dir: Path = Path("RESULTS/TRAINING/pca")
+    processed_ct_dir_train: Path = Path("results/training/processed_ct/train")
+    processed_ct_dir_val: Path = Path("results/training/processed_ct/val")
+    latent_ct_dir_train: Path = Path("results/training/latents/train")
+    latent_ct_dir_val: Path = Path("results/training/latents/val")
+    dvf_dir_train: Path = Path("results/training/dvfs/train")
+    pca_model_dir: Path = Path("results/training/pca")
 
     # Where to save the atlas CT
-    atlas_ct_path: Path = Path("RESULTS/TRAINING/pca/atlas.pt")
+    atlas_ct_path: Path = Path("results/training/pca/atlas.pt")
 
     # Model weights
-    rflow_weight_path: Path = Path("RESULTS/weights/diff_unet_3d_rflow-ct.pt")
+    rflow_weight_path: Path = Path("results/weights/diff_unet_3d_rflow-ct.pt")
 
     # Latent sampling config
     latent_scale: float = 1.949401
@@ -267,10 +267,10 @@ class TrainingConfig:
     perceptual_weight: float = 0.3
     vae_batch_size_train: int = 1
     vae_batch_size_val: int = 4
-    vae_checkpoint_path: Path = Path("RESULTS/weights/vae_checkpoint.pt")
+    vae_checkpoint_path: Path = Path("results/weights/vae_checkpoint.pt")
     vae_ema_decay: float = 0.999
     vae_epochs: int = 500
-    vae_final_weights_path: Path = Path("RESULTS/weights/autoencoder.pt")
+    vae_final_weights_path: Path = Path("results/weights/autoencoder.pt")
     vae_lr: float = 1e-5
     vae_lr_warmup: int = 20
     vae_weight_decay: float = 1e-2
@@ -278,11 +278,11 @@ class TrainingConfig:
 
     # U-Net training config
     rflow_batch_size: int = 2
-    rflow_checkpoint_path: Path = Path("RESULTS/weights/rflow_checkpoint.pt")
+    rflow_checkpoint_path: Path = Path("results/weights/rflow_checkpoint.pt")
     rflow_ema_decay: float = 0.999
     rflow_epochs: int = 5000
-    rflow_foundation_weights: Path = Path("RESULTS/weights/diff_unet_3d_rflow-ct.pt")
-    rflow_weights_path: Path = Path("RESULTS/weights/diff_unet")
+    rflow_foundation_weights: Path = Path("results/weights/diff_unet_3d_rflow-ct.pt")
+    rflow_weights_path: Path = Path("results/weights/diff_unet")
     rflow_lr: float = 1e-5
     rflow_lr_warmup: int = 100
     rflow_save_interval: int = 100
