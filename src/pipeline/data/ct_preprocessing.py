@@ -1,5 +1,6 @@
 """Preprocess and save CT volumes for pipeline inference."""
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +15,6 @@ from monai.transforms import (  # type: ignore[attr-defined]
 )
 from tqdm import tqdm
 
-from src.data_utils import create_data_split_dict
 from src.pipeline.config import TestingConfig
 from src.pipeline.data.ct_transforms import ct_pad_and_crop
 from src.pipeline.helpers.helpers_general import clear_directory_contents, extract_all_ct_paths
@@ -129,17 +129,12 @@ def process_and_save_cts(
         save_pt(clean_tensor, save_path)
 
 
-def prepare_test_data(
-    config: TestingConfig,
-    seed: int = 42,
-    train_fraction: float = 0.8,
-    folds: int = 5,
-) -> None:
+def prepare_test_data(config: TestingConfig) -> None:
     """
     Prepare evaluation data from the configured split.
 
     This function:
-    - creates or loads the longitudinal CT train/validation/test split
+    - loads the longitudinal CT split from config.data_dict_path
     - selects the configured test or validation split
     - extracts all CTs from the selected split
     - clears config.processed_ct_dir
@@ -165,41 +160,25 @@ def prepare_test_data(
         Configuration object containing data paths, output paths, model paths,
         and inference settings.
 
-    seed : int
-        Random seed used for creating train/validation/test splits.
-
-    train_fraction : float
-        Fraction of patients used for train+validation pool.
-        Remaining patients go to test set.
-
-    folds : int
-        Number of cross-validation folds.
-
     Raises
     ------
     KeyError
-        If the generated data dictionary does not contain the requested split.
+        If the saved data dictionary does not contain the requested split.
 
     ValueError
-        If the requested split is empty or invalid.
+        If the split JSON is invalid or the requested split is empty.
 
     FileNotFoundError
-        If required CT files do not exist.
+        If the split JSON or required CT files do not exist.
 
     OSError
         If the processed CT output directory cannot be cleared.
 
     """
-    clear_directory_contents(config.processed_ct_dir)
-
-    data_dict = create_data_split_dict(
-        seed=seed,
-        train_fraction=train_fraction,
-        folds=folds,
-        data_root=config.ct_root,
-        output_json=config.data_dict_path,
-        save=False,
-    )
+    with config.data_dict_path.open(encoding="utf-8") as split_file:
+        data_dict = json.load(split_file)
+    if not isinstance(data_dict, dict):
+        raise ValueError(f"The data dictionary must be a JSON object: {config.data_dict_path}")
 
     if config.evaluation_split == "test":
         if "test" not in data_dict:
@@ -208,10 +187,11 @@ def prepare_test_data(
         data_path_list = data_dict["test"]
 
     else:
-        if config.validation_fold not in data_dict:
+        fold_key = str(config.validation_fold)
+        if fold_key not in data_dict:
             raise KeyError(f"The data dictionary does not contain validation fold {config.validation_fold}")
 
-        fold_dict = data_dict[config.validation_fold]
+        fold_dict = data_dict[fold_key]
 
         if "val" not in fold_dict:
             raise KeyError(f"Validation fold {config.validation_fold} does not contain a 'val' split")
@@ -221,6 +201,7 @@ def prepare_test_data(
     if len(data_path_list) == 0:
         raise ValueError(f"The {config.evaluation_split} split is empty. Cannot prepare {config.evaluation_split} data")
 
+    clear_directory_contents(config.processed_ct_dir)
     process_and_save_cts(
         config=config,
         output_dir=config.processed_ct_dir,

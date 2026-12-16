@@ -67,7 +67,7 @@ def create_data_split_dict(
     output_json: Path | None = None,
     blacklist: list[str] | None = None,
     save: bool = True,
-) -> dict[str | int, Any]:
+) -> dict[str, Any]:
     """
     Create train/validation/test splits for longitudinal CT registration data.
 
@@ -84,10 +84,10 @@ def create_data_split_dict(
     Returns
     -------
         data_dict : dict
-            Dictionary with cross-validation folds and test set:
+            Dictionary with string keys for the cross-validation folds and test set:
             {
-                0: {"train": [...], "val": [...]},
-                1: {"train": [...], "val": [...]},
+                "0": {"train": [...], "val": [...]},
+                "1": {"train": [...], "val": [...]},
                 ...
                 "test": [...]
             }
@@ -210,7 +210,7 @@ def create_data_split_dict(
 
     val_num = len(train_ids) // folds
 
-    data_dict: dict[str | int, Any] = {}
+    data_dict: dict[str, Any] = {}
 
     for fold in range(folds):
         start = fold * val_num
@@ -219,7 +219,7 @@ def create_data_split_dict(
         val_ids = train_ids[start:end]
         fold_train_ids = [pid for pid in train_ids if pid not in val_ids]
 
-        data_dict[fold] = {
+        data_dict[str(fold)] = {
             "train": build_patient_cts(fold_train_ids, data_root, blacklist),
             "val": build_patient_cts(val_ids, data_root, blacklist),
         }
