@@ -40,4 +40,4 @@ Use [`create_data_split_dict`](../src/data_utils.py) to generate patient-level s
 
 - **Train/Test split**: Per-patient assignment (prevents data leakage). The ratio of train to test is 80/20.
 - **Cross-validation**: Train data further split into 5 folds (per-patient).
-- **Split assignments**: The helper saves them to `dataset/data_dict.json` by default. Training reads this file, and the evaluation pipeline's preparation stage computes its split in memory.
+- **Split assignments**: The helper saves them to `dataset/data_dict.json` by default. Training and evaluation preparation read the saved split file.
