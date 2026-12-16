@@ -68,7 +68,7 @@ uv run python -m src.pipeline.cli evaluate --no-dose-metrics
 | Warped structure masks | `results/testing/warped_structure_masks/<split>` | `--warped-structure-cache-dir` | `warped_structure_cache_dir` |
 | Metric CSVs | `results/testing/metrics/<split>` | `--metrics-dir` | `metrics_dir` |
 
-[`TestingConfig`](../src/pipeline/config.py) derives these paths, applies overrides as supplied, validates the selected stage's inputs, and creates the output directories. It defaults to CUDA when PyTorch detects it and otherwise uses CPU. Device selection is available through the Python configuration.
+[`TestingConfig`](../src/pipeline/config.py) derives these paths, applies overrides as supplied, validates the selected stage's inputs, and creates the output directories. It defaults to CUDA when PyTorch detects it and otherwise uses CPU. When running the pipeline from Python, pass `device="cpu"` or `device="cuda"` when creating `TestingConfig` to select the device explicitly.
 
 ## Preparation
 
