@@ -107,6 +107,8 @@ Both generators write `generated_ct/<split>/Patient_<id>/Patient_<id>_gen_<index
 | Structure similarity | Registers the planning CT to each generated CT with multiscale SimpleITK Demons. Warps planning labels into generated anatomy and compares them with real follow-up labels using Dice and maximum Hausdorff distance. | `generated_vs_real_structure_metrics.csv`, `generated_vs_real_structure_summary.csv` |
 | Generated variety | Every unordered pair of generated CTs from the same patient, using image metrics. A patient with one variant has no pairs. | `generated_pairwise_variety_metrics.csv`, `generated_pairwise_variety_metrics_summary.csv` |
 
+Each summary aggregates the rows in its corresponding metrics CSV. Image similarity and generated variety group comparisons by patient. Structure similarity groups comparisons by patient and structure label. Within each group, each comparison contributes equally to the mean for a given metric. The summary reports the mean, sample standard deviation, minimum, maximum, and count of non-missing values for each metric. For example, disabling LPIPS gives it a count of zero in the image summaries. The standard deviation is blank when fewer than two values are available.
+
 Image and structure similarity skip patients with no usable follow-up references. Structure scoring also needs the planning CT and matching structure label maps. An existing, empty reference CT directory is sufficient for variety scoring. Dose scoring can reuse warped masks created earlier in the same evaluation invocation. The files on disk are indexed by a fresh in-memory cache for each invocation.
 
 ## Dose generation and evaluation
