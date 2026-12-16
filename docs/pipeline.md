@@ -15,13 +15,13 @@ uv run python -m src.pipeline.cli <stage> [options]
 
 | Stage | Reads | Writes or runs |
 | --- | --- | --- |
-| `prepare` | Raw fraction CTs under `dataset/CT` | Normalized planning and follow-up CT tensors in `processed_ct`. |
-| `encode` | Prepared planning CTs and the selected VAE checkpoint or PCA atlas | Planning latents in `latents` for `image_flow`, or planning-to-atlas displacement fields in `atlas_dvf` for `pca`. |
-| `generate` | Planning latents and both image-flow checkpoints, or PCA displacement fields, planning CTs, and PCA components | One HU CT tensor per generated variant in `generated_ct`. |
-| `evaluate` | Generated CTs, the prepared CT directory, and any inputs for enabled metrics | Image similarity, optional structure similarity, pairwise variety, and enabled dose metrics. With `--generate-robust-doses`, runs OpenTPS before evaluation. |
-| `dose-generate` | OpenTPS settings, raw and prepared CTs, planning structures, and any generated CTs selected by the settings | Optimized-plan records, recalculated doses, and a manifest in `robust_dose`. |
-| `dose-evaluate` | A saved OpenTPS manifest and its associated data, or supplied clinical and optional predicted doses | Dose CSVs only. With `--generate-robust-doses`, runs OpenTPS first. |
-| `all` | Raw CTs, selected model artifacts, and OpenTPS inputs | Runs `prepare → encode → generate → dose-generate → evaluate`. The final evaluation includes dose scoring by default. |
+| `prepare` | Raw fraction CTs under `dataset/CT` | Normalized planning and follow-up CT tensors in `processed_ct` |
+| `encode` | Prepared planning CTs and the selected VAE checkpoint or PCA atlas | Planning latents in `latents` for `image_flow`, or planning-to-atlas displacement fields in `atlas_dvf` for `pca` |
+| `generate` | Planning latents and both image-flow checkpoints, or PCA displacement fields, planning CTs, and PCA components | One HU CT tensor per generated variant in `generated_ct` |
+| `evaluate` | Generated CTs, the prepared CT directory, and any inputs for enabled metrics | Image similarity, optional structure similarity, pairwise variety, and enabled dose metrics, with OpenTPS run before evaluation when `--generate-robust-doses` is set |
+| `dose-generate` | OpenTPS settings, raw and prepared CTs, planning structures, and any generated CTs selected by the settings | Optimized-plan records, recalculated doses, and a manifest in `robust_dose` |
+| `dose-evaluate` | A saved OpenTPS manifest and its associated data, or supplied clinical and optional predicted doses | Dose CSVs only, with OpenTPS run first when `--generate-robust-doses` is set |
+| `all` | Raw CTs, selected model artifacts, and OpenTPS inputs | `prepare → encode → generate → dose-generate → evaluate`, with dose scoring enabled by default in the final evaluation |
 
 `all` always generates OpenTPS doses. `--no-dose-metrics` disables dose scoring, and `--no-generate-robust-doses` affects only the standalone evaluation stages. Use the following sequence for image and structure evaluation without OpenTPS.
 
