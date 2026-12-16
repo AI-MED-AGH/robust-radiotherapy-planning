@@ -51,22 +51,22 @@ uv run python -m src.pipeline.cli evaluate --no-dose-metrics
 | `--dose-dx-volume-percents` | `2 5 50 95 98`. Each Dx reports the dose in Gy received by at least x percent of a structure. |
 | `--dose-vx-thresholds` | `5 10 20 30 40 50 60 70` Gy. Each Vx reports the percentage of a structure receiving at least x Gy. |
 
-| Configured location | Default path | CLI override |
-| --- | --- | --- |
-| Raw CTs | `dataset/CT` | `--ct-root` |
-| Structure label maps | `dataset/STRUCTURES` | `--structures-root` |
-| Clinical doses | `dataset/DOSES` | `--dose-root` |
-| VAE and rectified-flow checkpoints | `src/pipeline/weights/autoencoder.pt` and `src/pipeline/weights/diff_unet.pt` | `--vae-weight-path`, `--rflow-weight-path` |
-| PCA artifacts | `src/pipeline/weights/pca` | Set `pca_model_dir` through Python `path_overrides`. |
-| OpenTPS settings | `configs/opentps.json` | `--opentps-config` |
-| Prepared CTs | `results/testing/processed_ct/<split>` | `--processed-ct-dir` |
-| Planning latents | `results/testing/latents/<split>` | Set `latent_ct_dir` through Python `path_overrides`. |
-| Planning-to-atlas fields | `results/testing/atlas_dvf/<split>` | `--atlas-dvf-dir` or `atlas_dvf_dir` through Python `path_overrides`. |
-| Generated CTs | `results/testing/generated_ct/<split>` | `--generated-ct-dir` |
-| Supplied predicted doses | `results/testing/predicted_dose/<split>` | `--predicted-dose-dir` |
-| OpenTPS dose outputs | `results/testing/robust_dose/<split>` | `--robust-dose-dir` |
-| Warped structure masks | `results/testing/warped_structure_masks/<split>` | `--warped-structure-cache-dir` |
-| Metric CSVs | `results/testing/metrics/<split>` | `--metrics-dir` |
+| Configured location | Default path | CLI override | Python `path_overrides` key |
+| --- | --- | --- | --- |
+| Raw CTs | `dataset/CT` | `--ct-root` | `ct_root` |
+| Structure label maps | `dataset/STRUCTURES` | `--structures-root` | `structures_root` |
+| Clinical doses | `dataset/DOSES` | `--dose-root` | `dose_root` |
+| VAE and rectified-flow checkpoints | `src/pipeline/weights/autoencoder.pt` and `src/pipeline/weights/diff_unet.pt` | `--vae-weight-path`, `--rflow-weight-path` | `vae_weight_path`, `rflow_weight_path` |
+| PCA artifacts | `src/pipeline/weights/pca` | — | `pca_model_dir` |
+| OpenTPS settings | `configs/opentps.json` | `--opentps-config` | `opentps_config_path` |
+| Prepared CTs | `results/testing/processed_ct/<split>` | `--processed-ct-dir` | `processed_ct_dir` |
+| Planning latents | `results/testing/latents/<split>` | — | `latent_ct_dir` |
+| Planning-to-atlas fields | `results/testing/atlas_dvf/<split>` | `--atlas-dvf-dir` | `atlas_dvf_dir` |
+| Generated CTs | `results/testing/generated_ct/<split>` | `--generated-ct-dir` | `generated_ct_dir` |
+| Supplied predicted doses | `results/testing/predicted_dose/<split>` | `--predicted-dose-dir` | `predicted_dose_dir` |
+| OpenTPS dose outputs | `results/testing/robust_dose/<split>` | `--robust-dose-dir` | `robust_dose_dir` |
+| Warped structure masks | `results/testing/warped_structure_masks/<split>` | `--warped-structure-cache-dir` | `warped_structure_cache_dir` |
+| Metric CSVs | `results/testing/metrics/<split>` | `--metrics-dir` | `metrics_dir` |
 
 [`TestingConfig`](../src/pipeline/config.py) derives these paths, applies overrides as supplied, validates the selected stage's inputs, and creates the output directories. It defaults to CUDA when PyTorch detects it and otherwise uses CPU. Device selection is available through the Python configuration.
 
