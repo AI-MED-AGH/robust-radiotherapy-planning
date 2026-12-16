@@ -8,6 +8,8 @@ See [environment setup](setup.md), [dataset layout](data.md), [model training](t
 
 Run commands from the repository root because the default data, weights, configuration, and output paths are relative to the working directory.
 
+If the project's virtual environment is already active, you can omit `uv run` from the examples and start each command with `python`.
+
 ```sh
 uv run python -m src.pipeline.cli --help
 uv run python -m src.pipeline.cli <stage> [options]
