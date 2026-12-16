@@ -17,13 +17,13 @@ uv run python -m src.pipeline.cli <stage> [options]
 
 | Stage | Reads | Writes or runs |
 | --- | --- | --- |
-| `prepare` | Raw fraction CTs under `dataset/CT` | Normalized planning and follow-up CT tensors in `processed_ct` |
+| `prepare` | Saved patient split and the raw fraction CTs listed for the selected split | Normalized planning and follow-up CT tensors in `processed_ct` |
 | `encode` | Prepared planning CTs and the selected VAE checkpoint or PCA atlas | Planning latents in `latents` for `image_flow`, or planning-to-atlas displacement fields in `atlas_dvf` for `pca` |
 | `generate` | Planning latents and both image-flow checkpoints, or planning-to-atlas fields from `encode`, prepared planning CTs, and the fitted PCA model | One HU CT tensor per generated variant in `generated_ct`, with an atlas-space displacement field sampled from the PCA model for each PCA variant |
 | `evaluate` | Generated CTs, the prepared CT directory, structure label maps (default `dataset/STRUCTURES`) for structure scoring, dose scoring, or OpenTPS, and other inputs required by the enabled workflows | Image similarity, optional structure similarity, pairwise variety, and enabled dose metrics, with OpenTPS run before evaluation when `--generate-robust-doses` is set |
 | `dose-generate` | OpenTPS settings, raw and prepared CTs, planning structures, and any generated CTs selected by the settings | Optimized-plan records, recalculated doses, and a manifest in `robust_dose` |
 | `dose-evaluate` | A saved OpenTPS manifest and its associated data, or supplied clinical and optional predicted doses | Dose CSVs only, with OpenTPS run first when `--generate-robust-doses` is set |
-| `all` | Raw CTs, selected model artifacts, and OpenTPS inputs | `prepare → encode → generate → dose-generate → evaluate`, with dose scoring enabled by default in the final evaluation |
+| `all` | Saved patient split, raw CTs, selected model artifacts, and OpenTPS inputs | `prepare → encode → generate → dose-generate → evaluate`, with dose scoring enabled by default in the final evaluation |
 
 `all` always generates OpenTPS doses. `--no-dose-metrics` disables dose scoring, and `--no-generate-robust-doses` affects only the standalone evaluation stages. Use the following sequence for image and structure evaluation without OpenTPS.
 
@@ -54,6 +54,7 @@ uv run python -m src.pipeline.cli evaluate --no-dose-metrics
 | Configured location | Default path | CLI override | Python `path_overrides` key |
 | --- | --- | --- | --- |
 | Raw CTs | `dataset/CT` | `--ct-root` | `ct_root` |
+| Patient split file | `dataset/data_dict.json` | — | `data_dict_path` |
 | Structure label maps | `dataset/STRUCTURES` | `--structures-root` | `structures_root` |
 | Clinical doses | `dataset/DOSES` | `--dose-root` | `dose_root` |
 | VAE and rectified-flow checkpoints | `src/pipeline/weights/autoencoder.pt` and `src/pipeline/weights/diff_unet.pt` | `--vae-weight-path`, `--rflow-weight-path` | `vae_weight_path`, `rflow_weight_path` |
@@ -72,7 +73,7 @@ uv run python -m src.pipeline.cli evaluate --no-dose-metrics
 
 ## Preparation
 
-[`prepare_test_data()`](../src/pipeline/data/ct_preprocessing.py) enumerates `Patient_*` folders under the CT root and computes the patient-level split in memory. It uses seed 42, reserves approximately 80% of patients for training and validation, and creates five validation folds from that pool. The split helper reads `.nii.gz` files and applies its fraction blacklist to training and validation. The current CT inventory determines the split each time preparation runs.
+[`prepare_test_data()`](../src/pipeline/data/ct_preprocessing.py) loads the saved patient split from `dataset/data_dict.json` by default. It preprocesses the CTs listed in the test split or, with `--evaluation-split val`, the validation subset of the fold selected by `--validation-fold`. Create the split file before running `prepare` or `all` if it is missing. See [Data splitting](data.md#data-splitting).
 
 Each selected scan is loaded channel-first, reoriented to RAS, clipped to `[-1000, 1500]` HU and scaled to `[0, 1]`. The transform pads and center-crops the image to `512 × 512 × 128` by default, then saves a float32 tensor named after the source, such as `Patient_1_fraction_1_.pt`. Preparation preserves voxel spacing. The configured spacing of `(1.171875, 1.171875, 3.0)` mm is used by inference, registration, and metrics that need physical spacing. The saved CT tensor contains the voxel data without a NIfTI affine.
 
