@@ -20,27 +20,27 @@ Run the following steps in order from the repository root.
 
 1. Prepare CT scans for training. [prepare_data.py](../src/training/prepare_data.py) converts NIfTI scans to `.pt` files.
 
-   ```sh
-   python -m src.training.prepare_data
-   ```
+```sh
+python -m src.training.prepare_data
+```
 
 2. Train the VAE-GAN with [train_vae.py](../src/training/train_vae.py). This command requires at least four GPUs. The original run used four A100 GPUs with 40 GB each.
 
-   ```sh
-   PYTHONPATH=$(pwd) torchrun --nproc_per_node=4 src/training/train_vae.py
-   ```
+```sh
+PYTHONPATH=$(pwd) torchrun --nproc_per_node=4 src/training/train_vae.py
+```
 
 3. Encode the CTs with [encode_data.py](../src/training/encode_data.py), which uses the mean of the trained VAE-GAN's conditional latent distribution. Use a GPU with 16 GB of VRAM.
 
-   ```sh
-   python -m src.training.encode_data
-   ```
+```sh
+python -m src.training.encode_data
+```
 
 4. Train the rectified-flow model with [train_rflow.py](../src/training/train_rflow.py). This command requires at least eight GPUs. The original run used eight A100 GPUs with 40 GB each.
 
-   ```sh
-   PYTHONPATH=$(pwd) torchrun --nproc_per_node=8 src/training/train_rflow.py
-   ```
+```sh
+PYTHONPATH=$(pwd) torchrun --nproc_per_node=8 src/training/train_rflow.py
+```
 
 **IMPORTANT**
 
@@ -52,21 +52,21 @@ Run the following steps in order from the repository root.
 
 1. Prepare CT scans for training. [prepare_data.py](../src/training/prepare_data.py) converts NIfTI scans to `.pt` files.
 
-   ```sh
-   python -m src.training.prepare_data
-   ```
+```sh
+python -m src.training.prepare_data
+```
 
 2. Calculate the atlas CT and the inter-patient and intra-patient DVFs with [prepare_dvfs.py](../src/training/prepare_dvfs.py). This runs on CPU and requires 256 GB of RAM.
 
-   ```sh
-   python -m src.training.prepare_dvfs
-   ```
+```sh
+python -m src.training.prepare_dvfs
+```
 
 3. Train the PCA model for CT generation incrementally with [train_pca.py](../src/training/train_pca.py). Use a machine with 256 GB of RAM. The original run used the CPU, and the script supports GPU acceleration for warping.
 
-   ```sh
-   python -m src.training.train_pca
-   ```
+```sh
+python -m src.training.train_pca
+```
 
 ## Logging
 

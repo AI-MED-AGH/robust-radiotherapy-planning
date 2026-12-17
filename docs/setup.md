@@ -14,15 +14,15 @@ Use uv to sync the `.venv` directory or a Python installation with [uv.lock](../
 
 1. Sync to a virtual environment.
 
-   ```sh
-   uv sync --python python
-   ```
+```sh
+uv sync --python python
+```
 
 2. Sync directly to Python.
 
-   ```sh
-   uv pip sync pyproject.toml --python python --system
-   ```
+```sh
+uv pip sync pyproject.toml --python python --system
+```
 
 **IMPORTANT**
 
@@ -32,15 +32,15 @@ The default PyTorch installation uses the CPU. Add `--extra gpu` to install the 
 
 1. Sync to a virtual environment.
 
-   ```sh
-   uv sync --python python --extra gpu
-   ```
+```sh
+uv sync --python python --extra gpu
+```
 
 2. Sync directly to Python.
 
-   ```sh
-   uv pip sync pyproject.toml --python python --system --extra gpu
-   ```
+```sh
+uv pip sync pyproject.toml --python python --system --extra gpu
+```
 
 **IMPORTANT**
 
@@ -74,32 +74,32 @@ This project uses Ruff for formatting and linting and Mypy for type checking.
 
 1. Check formatting.
 
-   ```sh
-   uv run ruff format --check
-   ```
+```sh
+uv run ruff format --check
+```
 
 2. Apply formatting.
 
-   ```sh
-   uv run ruff format
-   ```
+```sh
+uv run ruff format
+```
 
 3. Check for lint issues.
 
-   ```sh
-   uv run ruff check
-   ```
+```sh
+uv run ruff check
+```
 
 4. Fix lint issues automatically where possible.
 
-   ```sh
-   uv run ruff check --fix
-   ```
+```sh
+uv run ruff check --fix
+```
 
 5. Check types.
 
-   ```sh
-   uv run mypy .
-   ```
+```sh
+uv run mypy .
+```
 
 If you use the Visual Studio Code extensions for Ruff and Mypy, configure them to use the project settings in [pyproject.toml](../pyproject.toml).
