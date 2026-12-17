@@ -1,14 +1,14 @@
-# CT generation and evaluation pipeline
+# PIPELINE
 
 The pipeline uses each patient's first-fraction CT as the planning CT and generates plausible follow-up anatomies from it. Real follow-up scans provide references for image and structure evaluation. The optional OpenTPS workflow uses generated anatomies as optimization scenarios and recalculates the resulting plans on real CTs.
 
 See [environment setup](setup.md), [dataset layout](data.md), [model training](training.md), and [OpenTPS settings and machine inputs](robust_doses.md).
 
-## CLI and stage order
+## CLI and Stage Order
 
 Run commands from the repository root because the default data, weights, configuration, and output paths are relative to the working directory.
 
-If the project's virtual environment is already active, you can omit `uv run` from the examples and start each command with `python`.
+If the project's virtual environment is already active, you can omit the `uv run` prefix from the examples.
 
 ```sh
 uv run python -m src.pipeline.cli --help
@@ -59,7 +59,7 @@ uv run python -m src.pipeline.cli evaluate --no-dose-metrics
 | Clinical doses | `dataset/DOSES` | `--dose-root` | `dose_root` |
 | VAE and rectified-flow checkpoints | `src/pipeline/weights/autoencoder.pt` and `src/pipeline/weights/diff_unet.pt` | `--vae-weight-path`, `--rflow-weight-path` | `vae_weight_path`, `rflow_weight_path` |
 | PCA artifacts | `src/pipeline/weights/pca` | — | `pca_model_dir` |
-| OpenTPS settings | `configs/opentps.json` | `--opentps-config` | `opentps_config_path` |
+| OpenTPS settings | [configs/opentps.json](../configs/opentps.json) | `--opentps-config` | `opentps_config_path` |
 | Prepared CTs | `results/testing/processed_ct/<split>` | `--processed-ct-dir` | `processed_ct_dir` |
 | Planning latents | `results/testing/latents/<split>` | — | `latent_ct_dir` |
 | Planning-to-atlas fields | `results/testing/atlas_dvf/<split>` | `--atlas-dvf-dir` | `atlas_dvf_dir` |
@@ -69,17 +69,17 @@ uv run python -m src.pipeline.cli evaluate --no-dose-metrics
 | Warped structure masks | `results/testing/warped_structure_masks/<split>` | `--warped-structure-cache-dir` | `warped_structure_cache_dir` |
 | Metric CSVs | `results/testing/metrics/<split>` | `--metrics-dir` | `metrics_dir` |
 
-[`TestingConfig`](../src/pipeline/config.py) derives these paths, applies overrides as supplied, validates the selected stage's inputs, and creates the output directories. It defaults to CUDA when PyTorch detects it and otherwise uses CPU. When running the pipeline from Python, pass `device="cpu"` or `device="cuda"` when creating `TestingConfig` to select the device explicitly.
+[`TestingConfig`](../src/pipeline/config.py) derives these paths, applies overrides as supplied, validates the selected stage's inputs, and creates the output directories. It defaults to CUDA when PyTorch detects it and otherwise uses CPU. When running the pipeline from Python, pass `device="cpu"` or `device="cuda"` to `TestingConfig()` to select the device explicitly.
 
 ## Preparation
 
-[`prepare_test_data()`](../src/pipeline/data/ct_preprocessing.py) loads the saved patient split from `dataset/data_dict.json` by default. It preprocesses the CTs listed in the test split or, with `--evaluation-split val`, the validation subset of the fold selected by `--validation-fold`. Create the split file before running `prepare` or `all` if it is missing. See [Data splitting](data.md#data-splitting).
+[`prepare_test_data()`](../src/pipeline/data/ct_preprocessing.py) loads the saved patient split from `dataset/data_dict.json` by default. It preprocesses the CTs listed in the test split or, with `--evaluation-split val`, the validation subset of the fold selected by `--validation-fold`. Create the split file before running `prepare` or `all` if it is missing. See [Data Splitting](data.md#data-splitting).
 
 Each selected scan is loaded channel-first, reoriented to RAS, clipped to `[-1000, 1500]` HU and scaled to `[0, 1]`. The transform pads and center-crops the image to `512 × 512 × 128` by default, then saves a float32 tensor named after the source, such as `Patient_1_fraction_1_.pt`. Preparation preserves voxel spacing. The configured spacing of `(1.171875, 1.171875, 3.0)` mm is used by inference, registration, and metrics that need physical spacing. The saved CT tensor contains the voxel data without a NIfTI affine.
 
 All selected fractions go into one flat prepared directory. The encoding loader selects filenames containing `fraction_1_`. Image and structure evaluation pair generated variants with later fractions from the same patient.
 
-## Encoding and generation
+## Encoding and Generation
 
 [`encode_data()`](../src/pipeline/inference/data_encoding.py) and [`run_generation()`](../src/pipeline/inference/ct_generation.py) select the implementation using `model_type`. Keep that option consistent between the two stages.
 
@@ -97,7 +97,7 @@ All selected fractions go into one flat prepared directory. The encoding loader 
 
 Both generators write `generated_ct/<split>/Patient_<id>/Patient_<id>_gen_<index>.pt`, with variant indices starting at 1. The index identifies a sample for that patient and has no correspondence to a treatment fraction. Generation is stochastic and the CLI exposes no sampling seed option.
 
-## CT evaluation
+## CT Evaluation
 
 [`evaluate_generated_cts()`](../src/pipeline/evaluation/metrics.py) groups generated and reference tensors by patient once and passes those groups to the metric workflows. Scores are written to the metrics directory when there are eligible rows.
 
@@ -111,7 +111,7 @@ Each summary aggregates the rows in its corresponding metrics CSV. Image similar
 
 Image and structure similarity skip patients with no usable follow-up references. Structure scoring also needs the planning CT and matching structure label maps. An existing, empty reference CT directory is sufficient for variety scoring. Dose scoring can reuse warped masks created earlier in the same evaluation invocation. The files on disk are indexed by a fresh in-memory cache for each invocation.
 
-## Dose generation and evaluation
+## Dose Generation and Evaluation
 
 ### OpenTPS workflow
 
@@ -121,7 +121,7 @@ Raw CT NIfTIs supply patient geometry and HU data. The generator overlays each s
 
 #### Optimization scenario sets
 
-The `scenario_sets` field in [`configs/opentps.json`](../configs/opentps.json) defines one plan per named set for each patient. The worker always adds the planning CT as scenario 0. OpenTPS uses the same spot weights across all anatomies in a set and minimizes the largest objective penalty across those anatomies.
+The `scenario_sets` field in [configs/opentps.json](../configs/opentps.json) defines one plan per named set for each patient. The worker always adds the planning CT as scenario 0. OpenTPS uses the same spot weights across all anatomies in a set and minimizes the largest objective penalty across those anatomies.
 
 | Scenario set | JSON value | Anatomies used for optimization | Dose recalculation |
 | --- | --- | --- | --- |
@@ -135,11 +135,11 @@ Explicit lists must contain unique positive variant indices, and each listed var
 
 The output includes per-patient requests, logs, NIfTI doses, and a settings snapshot. The root `manifest.json` is written after all patients succeed. It records optimization results, recalculated doses and their reference anatomies, the model name from the settings, and hashes of the generated CTs used for planning.
 
-When a manifest exists, [dose evaluation](../src/pipeline/evaluation/robust_dose_metrics.py) uses the recorded recalculations and real structure maps to compute mean and maximum doses, Dx, Vx, and cumulative DVHs. It writes `opentps_dose_metrics.csv`, `opentps_dose_summary.csv`, `opentps_dose_dvh.csv`, and `opentps_dose_comparison.csv`. The comparison pairs scenario-set results on the same real patient anatomy and structure.
+When a manifest exists, [`evaluate_robust_doses()`](../src/pipeline/evaluation/robust_dose_metrics.py) uses the recorded recalculations and real structure maps to compute mean and maximum doses, Dx, Vx, and cumulative DVHs. It writes `opentps_dose_metrics.csv`, `opentps_dose_summary.csv`, `opentps_dose_dvh.csv`, and `opentps_dose_comparison.csv`. The comparison pairs scenario-set results on the same real patient anatomy and structure.
 
 ### Supplied-dose workflow
 
-Without a manifest, [dose evaluation](../src/pipeline/evaluation/dose_metrics.py) uses the clinical dose root and any files supplied in the predicted dose directory. It skips this workflow if the clinical dose directory contains no dose files. The following workflows use the supplied dose distributions directly.
+Without a manifest, [`evaluate_predicted_doses()`](../src/pipeline/evaluation/dose_metrics.py) uses the clinical dose root and any files supplied in the predicted dose directory. It skips this workflow if the clinical dose directory contains no dose files. The following workflows use the supplied dose distributions directly.
 
 | Workflow | When it runs | Dose and structures | CSVs |
 | --- | --- | --- | --- |
@@ -148,7 +148,7 @@ Without a manifest, [dose evaluation](../src/pipeline/evaluation/dose_metrics.py
 | Scenario robustness | With `--scenario-robustness`. | Uses one candidate dose per patient across real and generated anatomy masks, with the clinical fraction-1 dose as a fallback. | `scenario_robustness.csv` and its summary |
 | Original-anatomy comparison | With `--original-anatomy-comparison` when predicted doses are available. | Scores the predicted and clinical doses on the fraction-1 structures. | `original_anatomy_comparison.csv` |
 
-## Rerunning stages and keeping results
+## Rerunning Stages and Keeping Results
 
 - Each stage reads its configured input directories. If preparation and encoding succeeded, rerun `generate` directly to sample a different number of CTs. If generated CTs are already available, rerun `evaluate` to change the scoring options. Reuse completed OpenTPS doses with `dose-evaluate` and the same robust-dose directory.
 - `prepare` clears the prepared CT directory, `encode` clears its model-specific output directory, and `generate` clears the generated CT directory. `dose-generate` clears its robust-dose directory, including any previous manifest. `evaluate` clears the metrics directory before scoring. A failure after clearing can leave partial outputs. Standalone `dose-evaluate` writes its dose reports without clearing the entire metrics directory.
@@ -156,7 +156,13 @@ Without a manifest, [dose evaluation](../src/pipeline/evaluation/dose_metrics.py
 
 ### Running stages from Python
 
-The CLI dispatches through [`run_stage()`](../src/pipeline/cli.py). Call it with a `TestingConfig` to run a stage directly. For example, after preparing the environment and configuring the default image-flow checkpoints, run this from a Python session launched with `uv run python` at the repository root.
+The CLI dispatches through [`run_stage()`](../src/pipeline/cli.py). Call it with a `TestingConfig` to run a stage directly. After preparing the environment and configuring the default image-flow checkpoints, start a Python session at the repository root.
+
+```sh
+uv run python
+```
+
+Run the following example in that session.
 
 ```python
 from pathlib import Path

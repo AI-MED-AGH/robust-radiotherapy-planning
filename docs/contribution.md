@@ -16,7 +16,7 @@ Some rules should be followed when contributing to this repository:
 
 7. All PRs going into `dev` or `main` must have approval from a reviewer with write access and pass the code quality workflow.
 
-8. Changing `main` is only done through a PR from `dev`. It follows the same rules as PRs from feature branches, but HEAD must be tagged with a version number. That version number should also be updated in `pyproject.toml`.
+8. Changing `main` is only done through a PR from `dev`. It follows the same rules as PRs from feature branches, but HEAD must be tagged with a version number. Update that version number in [pyproject.toml](../pyproject.toml) too.
 
 9. Force pushing is allowed on feature branches, but should be done with caution, especially if that branch is shared with someone else.
 
