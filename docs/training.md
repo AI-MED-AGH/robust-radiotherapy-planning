@@ -42,7 +42,9 @@ Run the following steps in order from the repository root.
    PYTHONPATH=$(pwd) torchrun --nproc_per_node=8 src/training/train_rflow.py
    ```
 
-**Important.** Rectified-flow training runs without early stopping or validation loss and saves weights periodically. The final epoch's checkpoint was chosen manually for the original run.
+**IMPORTANT**
+
+Rectified-flow training runs without early stopping or validation loss and saves weights periodically. The final epoch's checkpoint was chosen manually for the original run.
 
 ### PCA training
 

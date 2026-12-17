@@ -24,7 +24,9 @@ Use uv to sync the `.venv` directory or a Python installation with [uv.lock](../
    uv pip sync pyproject.toml --python python --system
    ```
 
-**Important.** Sync to a virtual environment when using conda. Syncing directly to Python can remove conda-specific packages and break the conda environment.
+**IMPORTANT**
+
+Sync to a virtual environment when using conda. Syncing directly to Python can remove conda-specific packages and break the conda environment.
 
 The default PyTorch installation uses the CPU. Add `--extra gpu` to install the CUDA 12.8 build for GPU workloads.
 
@@ -39,6 +41,8 @@ The default PyTorch installation uses the CPU. Add `--extra gpu` to install the 
    ```sh
    uv pip sync pyproject.toml --python python --system --extra gpu
    ```
+
+**IMPORTANT**
 
 Sync again whenever the project dependencies change.
 
