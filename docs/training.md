@@ -42,9 +42,7 @@ python -m src.training.encode_data
 PYTHONPATH=$(pwd) torchrun --nproc_per_node=8 src/training/train_rflow.py
 ```
 
-**IMPORTANT**
-
-Rectified-flow training runs without early stopping or validation loss and saves weights periodically. The final epoch's checkpoint was chosen manually for the original run.
+**IMPORTANT**: Rectified-flow training runs without early stopping or validation loss and saves weights periodically. The final epoch's checkpoint was chosen manually for the original run.
 
 ### PCA training
 
