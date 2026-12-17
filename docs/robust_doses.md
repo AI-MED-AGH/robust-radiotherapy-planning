@@ -1,4 +1,4 @@
-# ROBUST_DOSES
+# ROBUST DOSES
 
 This workflow optimizes proton plans on generated CT scenarios, then recalculates each plan on real CTs. Real follow-up scans are used for evaluation, not optimization.
 
