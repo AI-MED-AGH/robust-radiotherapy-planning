@@ -70,7 +70,7 @@ python -m src.training.train_pca
 
 ## Logging
 
-Log in to W&B before starting a training run.
+The VAE and rectified-flow training scripts log metrics to Weights & Biases (W&B) so you can monitor training runs. Log in before starting either script.
 
 ```sh
 wandb login
