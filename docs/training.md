@@ -1,73 +1,79 @@
 # TRAINING
 
-This file documents the scripts used for training, which are present in the `src/training` directory.
+The training scripts are in [src/training](../src/training).
 
 ## Installing Dependencies
 
-The cluster used for training did not support the use of `docker` or `uv`, so this part of the repository has a requirements file containing all the needed packages (`src/training/requirements.txt`).
-The versions are picked to be as close to the `uv` environment as possible, but naturally reproducibility is lower. Keep in mind that the list assumes that Python is running on Linux. Here is the command to install the dependencies through a requirements file (make sure to do in a virtual environment from the project root):
+The training cluster did not support Docker or uv, so [requirements.txt](../src/training/requirements.txt) lists the dependencies for Linux. The versions are as close to the uv environment as possible, though reproducibility is lower. From the repository root, install them in a virtual environment.
 
-```
+```sh
 pip install -r src/training/requirements.txt
 ```
 
-Keep in mind that the training scripts (`train_vae.py` and `train_rflow.py`) will not work under the Windows `uv` environment due to lack of triton support, but the processing scripts (`prepare_data.py` and `encode_data.py`) run as expected.
+[train_vae.py](../src/training/train_vae.py) and [train_rflow.py](../src/training/train_rflow.py) require Triton, which is unavailable in the Windows uv environment. [prepare_data.py](../src/training/prepare_data.py) and [encode_data.py](../src/training/encode_data.py) also run on Windows.
 
 ## Description of Scripts
 
-### Image-Flow Training
+### Image-flow training
 
-The `src/training` directory contains these scripts which should be run in this order for an end-to-end Image-Flow training pipeline:
+Run the following steps in order from the repository root.
 
-1. Data preparation script (`prepare_data.py`) - processes CT scans from NIfTI format to training ready .pt files. Can be run through this command (from project root):
-```
+1. Prepare CT scans for training. [prepare_data.py](../src/training/prepare_data.py) converts NIfTI scans to `.pt` files.
+
+```sh
 python -m src.training.prepare_data
 ```
 
-2. VAE training script (`train_vae.py`) - trains the VAE-GAN model. Can be run through this command (from project root, with at least 4 GPUs, trained on 4 A100 GPUs 40GB):
-```
+2. Train the VAE-GAN with [train_vae.py](../src/training/train_vae.py). This command requires at least four GPUs. The original run used four A100 GPUs with 40 GB each.
+
+```sh
 PYTHONPATH=$(pwd) torchrun --nproc_per_node=4 src/training/train_vae.py
 ```
 
-3. CT encoding script (`encode_data.py`) - encodes data using the mean of the conditional latent distribution received from the trained VAE-GAN. Can be run through this command (from project root, GPU should have 16GB of VRAM):
-```
+3. Encode the CTs with [encode_data.py](../src/training/encode_data.py), which uses the mean of the trained VAE-GAN's conditional latent distribution. Use a GPU with 16 GB of VRAM.
+
+```sh
 python -m src.training.encode_data
 ```
 
-4. Rectified Flow training script (`train_rflow.py`) - trains the Rectified Flow model. Can be run through this command (from project root, with at least 8 GPUs, trained on 8 A100 GPUs 40GB):
-```
+4. Train the rectified-flow model with [train_rflow.py](../src/training/train_rflow.py). This command requires at least eight GPUs. The original run used eight A100 GPUs with 40 GB each.
+
+```sh
 PYTHONPATH=$(pwd) torchrun --nproc_per_node=8 src/training/train_rflow.py
 ```
 
-**IMPORTANT**: The Rectified Flow training pipeline does not perform any kind of early stopping or validation loss calculation. Instead weights are periodically saved. The best model was picked manually, but it ended up being the fully trained model (final epoch).
+**IMPORTANT**: Rectified-flow training runs without early stopping or validation loss and saves weights periodically. The final epoch's checkpoint was chosen manually for the original run.
 
-### PCA Training
+### PCA training
 
-The `src/training` directory contains these scripts which should be run in this order for an end-to-end PCA training pipeline:
+Run the following steps in order from the repository root.
 
-1. Data preparation script (`prepare_data.py`) - processes CT scans from NIfTI format to training ready .pt files. Can be run through this command (from project root):
-```
+1. Prepare CT scans for training. [prepare_data.py](../src/training/prepare_data.py) converts NIfTI scans to `.pt` files.
+
+```sh
 python -m src.training.prepare_data
 ```
 
-2. DVF preparation script (`prepare_dvfs.py`) - calculates the atlas CT along with DVFs needed for training (Inter-Patient DVFs and Intra-Patient DVFs). This runs on CPU (make sure to have 256 GB of RAM):
-```
+2. Calculate the atlas CT and the inter-patient and intra-patient DVFs with [prepare_dvfs.py](../src/training/prepare_dvfs.py). This runs on CPU and requires 256 GB of RAM.
+
+```sh
 python -m src.training.prepare_dvfs
 ```
 
-3. PCA training script (`train_pca.py`) - trains the PCA model for CT generation incrementally. This was run on CPU, but it supports GPU acceleration for warping (make sure to have 256 GB of RAM):
-```
+3. Train the PCA model for CT generation incrementally with [train_pca.py](../src/training/train_pca.py). Use a machine with 256 GB of RAM. The original run used the CPU, and the script supports GPU acceleration for warping.
+
+```sh
 python -m src.training.train_pca
 ```
 
 ## Logging
 
-Monitoring of training runs is done through WandB. The scripts assume that the user has logged in using the following command before running training:
+The VAE and rectified-flow training scripts log metrics to Weights & Biases (W&B) so you can monitor training runs. Log in before starting either script.
 
-```
+```sh
 wandb login
 ```
 
 ## Additional Notes
 
-This document provides an overview of the training scripts, but in order to get the full picture, the code documentation should be looked at. Special consideration should be given to the configuration file: `src/training/helpers/config.py`. In particular, make sure that the paths defined there match up with the actual data location. The scripts do not expect command line arguments, but parameters can be changed directly in the config if desired.
+See the linked scripts for implementation details. Set the paths in [config.py](../src/training/helpers/config.py) to match the data location. Change other training parameters in the same file. The scripts take no command-line arguments.

@@ -6,86 +6,96 @@ This file serves as a short guide on how to set up the environment for using thi
 
 This project uses `uv` to manage dependencies. In order to properly use the project and contribute, it should be installed through Windows PowerShell:
 
-```
+```sh
 powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-Once `uv` is installed it can be used to sync the `.venv` or a Python installation with `uv.lock`. The command used depends on where the sync happens:
+Use uv to sync the `.venv` directory or a Python installation with [uv.lock](../uv.lock).
 
-1. Syncing to a `.venv`:
-```
+1. Sync to a virtual environment.
+
+```sh
 uv sync --python python
 ```
 
-2. Syncing directly to Python:
-```
+2. Sync directly to Python.
+
+```sh
 uv pip sync pyproject.toml --python python --system
 ```
 
-**IMPORTANT**: NEVER sync directly to Python when using `conda` as that can completely break the `conda` environment (`uv` will remove conda-specific packages).
+**IMPORTANT**: Sync to a virtual environment when using conda. Syncing directly to Python can remove conda-specific packages and break the conda environment.
 
-This project uses PyTorch. The default environment uses CPU, but for heavier code it is preferred to use GPU. The project directly manages a CUDA 12.8 PyTorch installation. This may not work for everyone, so adding more versions can be discussed in the future. In order to install this version of PyTorch instead, one should add the flag `--extra gpu`:
+The default PyTorch installation uses the CPU. Add `--extra gpu` to install the CUDA 12.8 build for GPU workloads.
 
-1. Syncing to a `.venv`:
-```
+1. Sync to a virtual environment.
+
+```sh
 uv sync --python python --extra gpu
 ```
 
-2. Syncing directly to Python:
-```
+2. Sync directly to Python.
+
+```sh
 uv pip sync pyproject.toml --python python --system --extra gpu
 ```
 
-**IMPORTANT**: Make sure to always sync if there is a change to the environment to not use outdated packages.
+**IMPORTANT**: Sync again whenever the project dependencies change.
 
 ## Adding Dependencies
 
-Sometimes additional dependencies may have to be added. While first writing code it is best to use `pip` or `uv pip` to find versions of packages which work well. Once those versions are found, the packages can be added to `uv` through a command:
-```
-uv add "<package_name>=<lower_bound>,<<upper_bound>"
+Use pip or uv's pip interface to find a working version before adding a dependency to the project.
+
+```sh
+uv add "<package_name>>=<lower_bound>,<<upper_bound>"
 ```
 
-- <package_name> - the package to be added.
-- <lower_bound> - the version which is found to work well.
-- <upper_bound> - the next major version (those often introduce breaking changes, this should be specified even if there is no new major version).
+- `<package_name>` is the package to add.
+- `<lower_bound>` is the lowest version verified to work.
+- `<upper_bound>` is the next major version. Specify this bound even if that version has yet to be released, since major releases can introduce breaking changes.
 
-Here is an example with NumPy:
-```
+For example, add NumPy with these version bounds.
+
+```sh
 uv add "numpy>=2.4.4,<3.0.0"
 ```
 
-## OpenTPS dose generation
+## OpenTPS Dose Generation
 
-For OpenTPS scenario planning, install `uv sync` and follow
-[the robust dose workflow](robust_doses.md). It requires an explicit machine beam model, CT calibration and planning objectives in addition to Python 3.12.
+For OpenTPS scenario planning, sync the Python 3.12 environment and follow the [robust dose workflow](robust_doses.md). It requires an explicit machine beam model, CT calibration, and planning objectives.
 
 ## Code Quality Tools
 
-This project uses Ruff and Mypy in order to manage code quality. The following commands are useful:
+This project uses Ruff for formatting and linting and Mypy for type checking.
 
-1. Checking formatting:
-```
+1. Check formatting.
+
+```sh
 uv run ruff format --check
 ```
 
-2. Automatic formatting:
-```
+2. Apply formatting.
+
+```sh
 uv run ruff format
 ```
 
-3. Checking code quality with Ruff:
-```
+3. Check for lint issues.
+
+```sh
 uv run ruff check
 ```
 
-4. Fixing auto-fixable issues with Ruff:
-```
+4. Fix lint issues automatically where possible.
+
+```sh
 uv run ruff check --fix
 ```
 
-5. Checking code quality with Mypy:
-```
+5. Check types.
+
+```sh
 uv run mypy .
 ```
 
-It is also advised to use Visual Studio Code Extensions for these 2 tools as they simplify development greatly. They should be configured to inherit the configuration from `pyproject.toml` rather than the editor.
+If you use the Visual Studio Code extensions for Ruff and Mypy, configure them to use the project settings in [pyproject.toml](../pyproject.toml).
