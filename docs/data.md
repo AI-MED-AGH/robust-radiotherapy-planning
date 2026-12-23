@@ -7,7 +7,7 @@ three scans contributes two training pairs, (1, 2) and (1, 3). The model learns
 the distribution of anatomical changes conditioned on the planning CT.
 The number of scans varies by patient.
 
-## Source and conversion
+## Source and Conversion
 
 The dataset comes from a hospital and is confidential. University officials
 provided the student research team with converted NIfTI files (`.nii.gz`).
@@ -37,7 +37,7 @@ label `1` denotes the external body contour and `4` the prostate. Check the
 target and organ-at-risk IDs in [the planning configuration](../configs/opentps.json)
 before using another label convention.
 
-## Directory layout
+## Directory Layout
 
 This example shows a planning scan and one follow-up for patient 7.
 
