@@ -1,42 +1,76 @@
 # DATA
 
-## Data Structure
+The dataset follows the same patients across multiple radiotherapy sessions
+(fractions). The project uses fraction 1 as the planning CT. Each later CT
+records the patient's anatomy at another session. For example, a patient with
+three scans contributes two training pairs, (1, 2) and (1, 3). The model learns
+the distribution of anatomical changes conditioned on the planning CT.
+The number of scans varies by patient.
 
-- **Input pairs**: `(first_fraction_CT, n-th_fraction_CT)` where n ranges from 2 to typically 30.
-- **Conditional variable**: First fraction CT scan.
-- **Target**: Learn probability distribution of anatomical variants matching real n-th fraction CTs.
+## Source and Conversion
 
-## Data Organization
+The dataset comes from a hospital and is confidential. University officials
+provided the student research team with converted NIfTI files (`.nii.gz`).
+The students did not have permission to view the original DICOM files.
+The dataset is excluded from version control. If you have authorized access,
+place the supplied files under `dataset/` at the repository root.
 
-Supply a local dataset in the `dataset` directory at the repository root. This directory is excluded from version control.
+The DICOM-to-NIfTI conversion took place before the team received the data.
+The conversion tool, script and settings have yet to be disclosed. The table
+below explains how the original DICOM objects correspond to the pipeline
+inputs. The team has yet to verify the exact conversion steps.
 
-### Data format and origin
+Each `.nii.gz`
+file is a gzip-compressed NIfTI image containing one 3D volume and a header
+that describes its spatial geometry. Fractions are separate files.
 
-All data files are stored in **NIfTI format** (`.nii` or `.nii.gz`) and have been converted from original DICOM files:
+| Original DICOM data | Expected NIfTI representation |
+| --- | --- |
+| CT image series | One 3D volume per fraction, with slices in physical order and intensities in Hounsfield units (HU). |
+| Radiotherapy structure set (RTSTRUCT) | Contours represented as voxels in a single integer label map on the corresponding CT grid, with a consistent ID for each structure. |
+| Radiotherapy dose (RTDOSE) | One 3D grid of planned dose values in gray (Gy) for fraction 1. |
 
-- **DICOM CT** → NIfTI 3D volumes,
-- **RT DOSE** → NIfTI 3D dose maps,
-- **RT STRUCT** → NIfTI 3D segmentation masks.
+Preserve the patient coordinate frame across volumes. Check that the structure
+contours overlay the correct anatomy in a viewer that uses the NIfTI geometry.
+Matching array dimensions alone cannot establish alignment. In this dataset,
+label `1` denotes the external body contour and `4` the prostate. Check the
+target and organ-at-risk IDs in [the planning configuration](../configs/opentps.json)
+before using another label convention.
 
-### Fraction CT scans in `dataset/CT`
+## Directory Layout
 
-Contains CT images from multiple radiation therapy fractions for each patient:
+This example shows a planning scan and one follow-up for patient 7.
 
-- **First fraction CTs**: Used as conditional input for generative models (planning CT).
-- **N-th fraction CTs** (n = 2 to ~30): Real anatomical variants serving as ground truth.
+```text
+dataset/
+├── CT/
+│   └── Patient_7/
+│       ├── Patient_7_fraction_1_.nii.gz
+│       └── Patient_7_fraction_2_.nii.gz
+├── STRUCTURES/
+│   └── Patient_7/
+│       ├── Patient_7_fraction_1_.nii.gz
+│       └── Patient_7_fraction_2_.nii.gz
+└── DOSES/
+    └── Patient_7/
+        └── Patient_7_fraction_1_.nii.gz
+```
 
-### 3D dose maps in `dataset/DOSES`
+Use `Patient_<id>/Patient_<id>_fraction_<n>_.nii.gz` in each directory.
+Keep the trailing underscore before the extension. The split helper discovers
+only `*.nii.gz` files directly inside each CT patient folder. A plain `.nii`
+file will be missed. The directory identifies the modality, so keep the same
+filename for the CT, label map and dose belonging to a given fraction.
 
-Contains calculated 3D dose distributions:
+CT pairing requires only the CT files. [OpenTPS planning](robust_doses.md)
+requires the planning label map and skips follow-ups without a matching map.
+The clinical dose under `DOSES/` represents the original plan. Recalculated
+scenario doses are separate pipeline outputs.
 
-- **Planned dose map**: Available only for the first (planning) fraction. Voxel-wise radiation dose values in Gy.
-
-### Segmentation masks in `dataset/STRUCTURES`
-
-Contains 3D segmentation images for:
-
-- **Organs at risk (OARs)**: Critical structures to be spared from radiation.
-- **Target volumes**: Tumor and planning target volumes (PTV, GTV, CTV).
+[CT preprocessing](../src/pipeline/data/ct_preprocessing.py) clips and scales
+HU values to `[0, 1]`, pads or crops to the configured size and saves PyTorch
+tensors (`.pt`). Keep the original NIfTI files for workflows that need HU
+values and spatial geometry.
 
 ## Data Splitting
 
