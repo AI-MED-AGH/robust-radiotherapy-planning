@@ -2,7 +2,7 @@
 
 The pipeline uses each patient's first-fraction CT as the planning CT and generates plausible follow-up anatomies from it. Real follow-up scans provide references for image and structure evaluation. The optional OpenTPS workflow uses generated anatomies as optimization scenarios and recalculates the resulting plans on real CTs.
 
-See [environment setup](setup.md), [dataset layout](data.md), [model training](training.md), and [OpenTPS settings and machine inputs](robust_doses.md).
+See [environment setup](setup.md), [dataset layout](data.md), and [model training](training.md). OpenTPS settings and machine inputs are described below.
 
 ## CLI and Stage Order
 
@@ -119,6 +119,29 @@ Image and structure similarity skip patients with no usable follow-up references
 
 Raw CT NIfTIs supply patient geometry and HU data. The generator overlays each selected variant onto the corresponding region of the full planning CT and retains the planning anatomy outside that region. It registers the prepared planning anatomy to the variant, warps the required planning masks within that region, and starts a [separate worker process](../src/pipeline/planning/worker.py) per patient.
 
+#### Planning settings and execution
+
+Sync the project's Python 3.12 environment with `uv sync` before running the workflow. CTs and structure maps must share a patient coordinate frame.
+
+Use [configs/opentps.json](../configs/opentps.json) as the shared setup for comparing generation models. Keep the prescription, beam angles, target and OAR definitions, optimization settings, and scenario sets fixed across comparisons. This setup is intended for dose-based evaluation of generated CTs rather than patient-specific treatment planning.
+
+The configured machine beam model and CT calibration files must exist; relative paths are resolved from the JSON file. Target and OAR labels must match the structure maps. In the repository's prostate dataset, label `4` is the prostate and label `1` is the external body contour. Set `model_name` to identify the method that generated the scenarios, such as PCA or rectified flow; it is recorded in dose manifests and evaluation results.
+
+Once prepared and generated CTs are available, run:
+
+```sh
+uv run python -m src.pipeline.cli dose-generate
+uv run python -m src.pipeline.cli dose-evaluate
+```
+
+Keep `--robust-dose-dir` consistent between the commands if you override it. Evaluating saved doses requires no OpenTPS settings or machine inputs. To run the complete pipeline with five generated variants per patient, use:
+
+```sh
+uv run python -m src.pipeline.cli all --cts-per-patient 5
+```
+
+This uses the default checkpoints and OpenTPS configuration; override them with `--vae-weight-path`, `--rflow-weight-path`, or `--opentps-config` as needed.
+
 #### Optimization scenario sets
 
 The `scenario_sets` field in [configs/opentps.json](../configs/opentps.json) defines one plan per named set for each patient. The worker always adds the planning CT as scenario 0. OpenTPS uses the same spot weights across all anatomies in a set and minimizes the largest objective penalty across those anatomies.
@@ -130,6 +153,18 @@ The `scenario_sets` field in [configs/opentps.json](../configs/opentps.json) def
 | `selected_generated` (example) | `[1, 3]` | Planning CT plus generated variants 1 and 3. The numbers match the `_gen_1.pt` and `_gen_3.pt` filename suffixes. | The same real CTs as `nominal`, plus generated variants 1 and 3. |
 
 Explicit lists must contain unique positive variant indices, and each listed variant must exist for every patient in the run. The value `"all"` requires at least one generated variant per patient. Real follow-up CTs enter at dose recalculation, after optimization. Recalculating each plan on the same real CTs allows the dose report to compare the plans on matching patient anatomies and structures.
+
+#### MCsquare memory use
+
+The default config sets `mcsquare_threads` to `0`, so MCsquare uses all available threads for beamlet and final dose calculations. Set a positive integer to limit the thread count if MCsquare runs out of memory while scoring a CT. Fewer threads can reduce scoring memory and increase run time. Monte Carlo results can vary with the thread count.
+
+During optimization, the worker uses disk-backed sparse beamlet matrices that retain only the voxels used by the objectives. The OS loads matrix pages into RAM as needed. Larger scenario sets can still increase memory pressure during optimization.
+
+On Linux, check the parent error for the worker exit code and the patient's `opentps.log` for the last completed stage. Exit `-9` means the worker received SIGKILL. Check the scheduler or container logs, or search the kernel log to see whether the kill was due to memory.
+
+```sh
+journalctl -k -b --grep='Out of memory|Killed process|oom-kill'
+```
 
 #### Outputs
 
