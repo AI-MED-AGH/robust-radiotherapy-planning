@@ -271,7 +271,7 @@ def generate_image_flow_cts(config: TestingConfig) -> None:
     Assumptions:
     - `encode_latents(config)` has already been run.
     - `config.latent_ct_dir` contains `.pt` latent tensors.
-    - Each latent filename contains `_fraction_`, e.g.:
+    - Each latent filename contains "_fraction_", e.g.:
         Patient_1_fraction_1_.pt
     - The rectified flow model expects concatenated input:
         [noise_latent, condition_latent]
@@ -407,15 +407,15 @@ def load_pca_model_directory(
         Target PyTorch device for `mean` and `explained_variance`.
 
     expected_volume_shape : tuple[int, int, int]
-        Expected 3D spatial shape `(W, H, D)` (e.g. `config.target_image_size`).
+        Expected 3D spatial shape (X, Y, Z) (e.g. `config.target_image_size`).
         Verifies that `meta["spatial_shape"][1:]` matches it.
 
     Returns
     -------
     dict[str, Any]
         Dictionary containing:
-        - `"mean"`: tensor of shape `(3, W, H, D)` on `device`
-        - `"components"`: tensor of shape `(n_components, 3, W, H, D)` on CPU
+        - `"mean"`: tensor of shape (3, X, Y, Z) on `device`
+        - `"components"`: tensor of shape (n_components, 3, X, Y, Z) on CPU
         - `"explained_variance"`: tensor of shape `(n_components,)` on `device`
         - `"n_components"`: int
 
@@ -431,8 +431,8 @@ def load_pca_model_directory(
         If loaded entries are not tensors of the expected type.
 
     ValueError
-        If `n_components`, `spatial_shape`, `expected_volume_shape`, `mean`,
-        `explained_variance`, or any component tensor has an invalid or mismatched
+        If `"n_components"`, `expected_volume_shape`, `"mean"`,
+        `"explained_variance"`, or any component tensor has an invalid or mismatched
         shape or value.
 
     """
@@ -456,12 +456,12 @@ def load_pca_model_directory(
 
     spatial_shape = tuple(int(dim) for dim in meta["spatial_shape"])
     if len(spatial_shape) != 4 or spatial_shape[0] != 3 or any(dim <= 0 for dim in spatial_shape):
-        raise ValueError(f"Expected `spatial_shape` of (3, W, H, D) with positive dims, got {spatial_shape}")
+        raise ValueError(f"Expected `spatial_shape` of (3, X, Y, Z) with positive dims, got {spatial_shape}")
 
     expected_shape = tuple(int(dim) for dim in expected_volume_shape)
     if len(expected_shape) != 3 or any(dim <= 0 for dim in expected_shape):
         raise ValueError(
-            f"Expected `expected_volume_shape` of (W, H, D) with positive dims, got {expected_volume_shape}"
+            f"Expected `expected_volume_shape` of (X, Y, Z) with positive dims, got {expected_volume_shape}"
         )
     if spatial_shape[1:] != expected_shape:
         raise ValueError(f"PCA volume shape {spatial_shape[1:]} does not match expected shape {expected_shape}")

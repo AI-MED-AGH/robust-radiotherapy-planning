@@ -252,7 +252,7 @@ def extract_roi(
     core chunk to reduce boundary artifacts.
 
     Expected input shape:
-        [B, C, H, W, D]
+        (B, C, X, Y, Z)
 
     Supported split axes:
     - axis=2: split along height
@@ -261,7 +261,7 @@ def extract_roi(
     Parameters
     ----------
     image : torch.Tensor
-        Input tensor with shape [B, C, H, W, D].
+        Input tensor with shape (B, C, X, Y, Z).
 
     step : int
         Index of the current chunk along the selected axis.
@@ -310,7 +310,7 @@ def extract_roi(
         raise TypeError(f"`image` must be a torch.Tensor. Got {type(image)}")
 
     if image.ndim != 5:
-        raise ValueError(f"`image` must have shape [B, C, H, W, D]. Got {image.shape}")
+        raise ValueError(f"`image` must have shape (B, C, X, Y, Z). Got {image.shape}")
 
     if axis not in [2, 3]:
         raise ValueError("`axis` must be either 2 or 3.")
@@ -383,7 +383,7 @@ def sliding_window_inference(
     and clean chunks are stitched back together.
 
     Expected input shape:
-        [B, C, H, W, D]
+        (B, C, X, Y, Z)
 
     Splitting axes:
     - axis 2: height
@@ -394,7 +394,7 @@ def sliding_window_inference(
     Parameters
     ----------
     image : torch.Tensor
-        Input image tensor with shape [B, C, H, W, D].
+        Input image tensor with shape (B, C, X, Y, Z).
 
     chunk_size : int
         Size of the core chunk before adding halo.
@@ -436,7 +436,7 @@ def sliding_window_inference(
 
     """
     if image.ndim != 5:
-        raise ValueError(f"`image` must have shape [B, C, H, W, D]. Got {image.shape}")
+        raise ValueError(f"`image` must have shape (B, C, X, Y, Z). Got {image.shape}")
 
     if model_type not in ["encoder", "decoder"]:
         raise ValueError("`model_type` must be either 'encoder' or 'decoder'")

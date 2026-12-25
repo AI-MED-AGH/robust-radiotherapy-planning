@@ -23,7 +23,7 @@ class LPIPSModel(Protocol):
         Parameters
         ----------
         pred : torch.Tensor
-            Predicted images with shape `(N, C, H, W)` and values in the
+            Predicted images with shape (N, C, X, Y) and values in the
             range expected by the configured LPIPS model.
 
         ref : torch.Tensor
@@ -243,7 +243,7 @@ def evenly_spaced_slices_for_lpips(
 
     LPIPS expects 2D RGB-like images, so this function:
     - selects up to `max_slices` slices evenly across the full 3D volume
-    - converts slices from shape [H, W, Z] to [Z, H, W]
+    - converts slices from shape (X, Y, Z) to (Z, X, Y)
     - adds a channel dimension
     - repeats the single CT channel into 3 channels
     - rescales values from [0, 1] to [-1, 1]
@@ -251,7 +251,7 @@ def evenly_spaced_slices_for_lpips(
     Parameters
     ----------
     arr : np.ndarray | torch.Tensor
-        Input 3D CT array normalized to [0, 1], expected shape [H, W, Z].
+        Input 3D CT array normalized to [0, 1], expected shape (X, Y, Z).
 
     max_slices : int
         Maximum number of evenly spaced slices used for LPIPS calculation.
@@ -259,7 +259,7 @@ def evenly_spaced_slices_for_lpips(
     Returns
     -------
     tensor : torch.Tensor
-        Tensor formatted for LPIPS with shape [N, 3, H, W] and range [-1, 1],
+        Tensor formatted for LPIPS with shape (N, 3, X, Y) and range [-1, 1],
         where N is the number of selected slices.
 
     Raises
@@ -278,7 +278,7 @@ def evenly_spaced_slices_for_lpips(
         raise ValueError("`arr` cannot be empty")
 
     if arr_t.ndim != 3:
-        raise ValueError(f"`arr` must be a 3D tensor with shape [H, W, Z]. Got shape {tuple(arr_t.shape)}")
+        raise ValueError(f"`arr` must be a 3D tensor with shape (X, Y, Z). Got shape {tuple(arr_t.shape)}")
 
     if not torch.isfinite(arr_t).all():
         raise ValueError("`arr` contains NaN or infinite values")
@@ -302,8 +302,8 @@ def evenly_spaced_slices_for_lpips(
         ).long()
 
     tensor = arr_t.index_select(dim=2, index=slice_ids)
-    tensor = tensor.permute(2, 0, 1).unsqueeze(1)  # Z, 1, H, W
-    tensor = tensor.repeat(1, 3, 1, 1)  # Z, 3, H, W
+    tensor = tensor.permute(2, 0, 1).unsqueeze(1)  # Z, 1, X, Y
+    tensor = tensor.repeat(1, 3, 1, 1)  # Z, 3, X, Y
 
     tensor = tensor * 2.0 - 1.0
 
