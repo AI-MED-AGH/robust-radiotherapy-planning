@@ -1,7 +1,9 @@
-"""Configuration and path validation for the test pipeline."""
+"""
+Configuration and path validation for the test pipeline.
 
-# NOTICE: This file utilizes configurations derived from: https://huggingface.co/nvidia/NV-Generate-CT
-# Licensed by NVIDIA Corporation under the NVIDIA Open Model License.
+NOTICE: This file utilizes configurations and pre-trained weights from: https://huggingface.co/nvidia/NV-Generate-CT
+Licensed by NVIDIA Corporation under the NVIDIA Open Model License.
+"""
 
 from dataclasses import InitVar, dataclass, field
 from pathlib import Path

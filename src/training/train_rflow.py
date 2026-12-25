@@ -1,7 +1,9 @@
-"""Train the rectified flow U-Net on encoded CTs."""
+"""
+Train the rectified flow U-Net on encoded CTs.
 
-# NOTICE: This file utilizes configurations from: https://huggingface.co/nvidia/NV-Generate-CT
-# Licensed by NVIDIA Corporation under the NVIDIA Open Model License.
+NOTICE: This file utilizes configurations and pre-trained weights from: https://huggingface.co/nvidia/NV-Generate-CT
+Licensed by NVIDIA Corporation under the NVIDIA Open Model License.
+"""
 
 import time
 from dataclasses import asdict

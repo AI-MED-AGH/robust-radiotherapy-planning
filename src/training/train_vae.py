@@ -1,7 +1,9 @@
-"""Train the MAISI VAE-GAN on CT volumes."""
+"""
+Train the MAISI VAE-GAN on CT volumes.
 
-# NOTICE: This file utilizes configurations from: https://huggingface.co/nvidia/NV-Generate-CT
-# Licensed by NVIDIA Corporation under the NVIDIA Open Model License.
+NOTICE: This file utilizes configurations and pre-trained weights from: https://huggingface.co/nvidia/NV-Generate-CT
+Licensed by NVIDIA Corporation under the NVIDIA Open Model License.
+"""
 
 import copy
 import time
