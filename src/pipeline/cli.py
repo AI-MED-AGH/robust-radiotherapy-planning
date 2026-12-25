@@ -383,38 +383,39 @@ def run_stage(
         If `stage` is not supported.
 
     """
-    if stage == "prepare":
-        prepare_test_data(config)
+    match stage:
+        case "prepare":
+            prepare_test_data(config)
 
-    elif stage == "encode":
-        encode_data(config)
+        case "encode":
+            encode_data(config)
 
-    elif stage == "generate":
-        run_generation(config)
+        case "generate":
+            run_generation(config)
 
-    elif stage == "evaluate":
-        if config.generate_robust_doses:
-            config.validate_intermediate_inputs("evaluate")
+        case "evaluate":
+            if config.generate_robust_doses:
+                config.validate_intermediate_inputs("evaluate")
+                generate_robust_doses(config)
+            evaluate_generated_cts(config)
+
+        case "dose-evaluate":
+            if config.generate_robust_doses:
+                generate_robust_doses(config)
+            evaluate_doses(config)
+
+        case "dose-generate":
             generate_robust_doses(config)
-        evaluate_generated_cts(config)
 
-    elif stage == "dose-evaluate":
-        if config.generate_robust_doses:
+        case "all":
+            prepare_test_data(config)
+            encode_data(config)
+            run_generation(config)
             generate_robust_doses(config)
-        evaluate_doses(config)
+            evaluate_generated_cts(config)
 
-    elif stage == "dose-generate":
-        generate_robust_doses(config)
-
-    elif stage == "all":
-        prepare_test_data(config)
-        encode_data(config)
-        run_generation(config)
-        generate_robust_doses(config)
-        evaluate_generated_cts(config)
-
-    else:
-        raise ValueError(f"Unsupported stage: {stage}")
+        case _:
+            raise ValueError(f"Unsupported stage: {stage}")
 
 
 def main() -> None:
