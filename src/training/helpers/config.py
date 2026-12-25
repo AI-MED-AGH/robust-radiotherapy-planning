@@ -1,7 +1,9 @@
-"""Paths and hyperparameters for preprocessing and model training."""
+"""
+Paths and hyperparameters for preprocessing and model training.
 
-# NOTICE: This file utilizes configurations and pre-trained weights from: https://huggingface.co/nvidia/NV-Generate-CT
-# Licensed by NVIDIA Corporation under the NVIDIA Open Model License.
+NOTICE: This file utilizes configurations and pre-trained weights from: https://huggingface.co/nvidia/NV-Generate-CT
+Licensed by NVIDIA Corporation under the NVIDIA Open Model License.
+"""
 
 from dataclasses import dataclass
 from pathlib import Path
