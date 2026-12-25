@@ -60,10 +60,6 @@ For example, add NumPy with these version bounds.
 uv add "numpy>=2.4.4,<3.0.0"
 ```
 
-## OpenTPS Dose Generation
-
-For OpenTPS scenario planning, sync the Python 3.12 environment and follow the [robust dose workflow](robust_doses.md). It requires an explicit machine beam model, CT calibration, and planning objectives.
-
 ## Code Quality Tools
 
 This project uses Ruff for formatting and linting and Mypy for type checking.

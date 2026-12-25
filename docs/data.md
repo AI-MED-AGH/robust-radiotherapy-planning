@@ -62,7 +62,7 @@ only `*.nii.gz` files directly inside each CT patient folder. A plain `.nii`
 file will be missed. The directory identifies the modality, so keep the same
 filename for the CT, label map and dose belonging to a given fraction.
 
-CT pairing requires only the CT files. [OpenTPS planning](robust_doses.md)
+CT pairing requires only the CT files. [OpenTPS planning](pipeline.md#opentps-workflow)
 requires the planning label map and skips follow-ups without a matching map.
 The clinical dose under `DOSES/` represents the original plan. Recalculated
 scenario doses are separate pipeline outputs.
