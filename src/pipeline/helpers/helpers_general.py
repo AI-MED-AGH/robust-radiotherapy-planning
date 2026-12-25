@@ -83,11 +83,6 @@ def clean_pipeline_memory() -> None:
 
     The CUDA cache call is safe to execute even when CUDA is unavailable.
 
-    Returns
-    -------
-    None
-        This function is called only for its memory-management side effects.
-
     """
     gc.collect()
     torch.cuda.empty_cache()
@@ -268,7 +263,7 @@ def parse_tensor(tensor: torch.Tensor) -> torch.Tensor:
     -------
     tensor : torch.Tensor
         Parsed tensor as a CPU float tensor, usually with shape:
-        `(D, H, W)` or equivalent spatial dimensions.
+        (X, Y, Z) or equivalent spatial dimensions.
 
     """
     # Remove batch dimension if present
@@ -306,7 +301,7 @@ def load_tensor(path: str | Path) -> torch.Tensor:
     -------
     tensor : torch.Tensor
         Loaded tensor as a CPU float tensor, usually with shape:
-        `(D, H, W)` or equivalent spatial dimensions.
+        (X, Y, Z) or equivalent spatial dimensions.
 
     Raises
     ------
@@ -340,8 +335,8 @@ def _to_tensor_hu(
     Convert a CT tensor to rounded HU values on a target device.
 
     This helper supports tensors already in HU-like units as well as tensors
-    normalized to `[0, 1]`. Normalized tensors are linearly rescaled to
-    `[data_min, data_max]`.
+    normalized to [0, 1]. Normalized tensors are linearly rescaled to
+    [`data_min`, `data_max`].
 
     Parameters
     ----------

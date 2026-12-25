@@ -105,7 +105,7 @@ def dose_at_volume(
     """
     Calculate Dx, the dose received by at least x percent of a volume.
 
-    Dx is evaluated as the lower-tail quantile `(100 - x) / 100` using
+    Dx is evaluated as the lower-tail quantile (100 - x) / 100 using
     linear interpolation. For example, D95 is the fifth percentile of the
     selected dose values.
 
@@ -119,17 +119,17 @@ def dose_at_volume(
 
     volume_percent : float
         Percentage of the structure that must receive at least the returned
-        dose. Must lie in `[0, 100]`.
+        dose. Must lie in [0, 100].
 
     Returns
     -------
     dose_value : float
-        Dx in the same units as `dose`. An empty mask returns `NaN`.
+        Dx in the same units as `dose`. An empty mask returns NaN.
 
     Raises
     ------
     ValueError
-        If `volume_percent` is outside `[0, 100]` or the dose and mask
+        If `volume_percent` is outside [0, 100] or the dose and mask
         shapes differ.
 
     """
@@ -176,7 +176,7 @@ def volume_at_dose(
     -------
     volume_percent : float
         Percentage of selected voxels for which dose is greater than or equal
-        to `dose_threshold`. An empty mask returns `NaN`.
+        to `dose_threshold`. An empty mask returns NaN.
 
     Raises
     ------
@@ -206,7 +206,7 @@ def mean_dose(dose: torch.Tensor | np.ndarray, mask: torch.Tensor | np.ndarray) 
     -------
     mean_value : float
         Mean selected dose in the same units as `dose`. An empty mask
-        returns `NaN`.
+        returns NaN.
 
     Raises
     ------
@@ -236,7 +236,7 @@ def maximum_dose(dose: torch.Tensor | np.ndarray, mask: torch.Tensor | np.ndarra
     -------
     maximum_value : float
         Maximum selected dose in the same units as `dose`. An empty mask
-        returns `NaN`.
+        returns NaN.
 
     Raises
     ------
@@ -280,7 +280,7 @@ def _clinical_metric_values(
     ------
     ValueError
         If the dose and mask shapes differ or a configured Dx volume
-        percentage is outside `[0, 100]`.
+        percentage is outside [0, 100].
 
     """
     metrics = {
@@ -332,7 +332,7 @@ def _append_single_dose_rows(
     Raises
     ------
     ValueError
-        If a configured Dx volume percentage is outside `[0, 100]`.
+        If a configured Dx volume percentage is outside [0, 100].
 
     """
     # Keep only the current dose on the metric device; masks move one at a time.
@@ -675,7 +675,7 @@ def evaluate_scenario_robustness(
     ValueError
         If no clinical fraction-1 dose files are found, more than one relevant
         dose resolves to the same patient ID, a selected dose is invalid, or a
-        configured Dx percentage is outside `[0, 100]`; also if generated
+        configured Dx percentage is outside [0, 100]; also if generated
         scenario rows omit columns required for the summary.
 
     """
@@ -721,7 +721,7 @@ def evaluate_base_dose_smoke_test(
     ValueError
         If no clinical fraction-1 dose files are found, more than one dose
         resolves to the same patient ID, a selected dose is invalid, or a
-        configured Dx percentage is outside `[0, 100]`.
+        configured Dx percentage is outside [0, 100].
 
     KeyError
         If generated smoke-test rows omit a column required for comparison.

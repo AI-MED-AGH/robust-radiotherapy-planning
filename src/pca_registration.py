@@ -18,7 +18,7 @@ def _create_normalized_grid(
     Parameters
     ----------
     shape : tuple[int, int, int]
-        Spatial volumetric shape specified as (W, H, D) for width, height, and depth.
+        Spatial volumetric shape specified as (X, Y, Z) for width, height, and depth.
 
     device : torch.device
         PyTorch computation device allocated for tensor generation (e.g., CPU or CUDA).
@@ -26,20 +26,20 @@ def _create_normalized_grid(
     Returns
     -------
     torch.Tensor
-        Normalized identity coordinate sampling grid of shape (1, W, H, D, 3)
-        with vector components ordered as [x, y, z] in the range [-1.0, 1.0].
+        Normalized identity coordinate sampling grid of shape (1, X, Y, Z, 3)
+        with vector components ordered in the range [-1.0, 1.0].
 
     """
-    W, H, D = shape
-    grid_w = torch.linspace(-1, 1, W, device=device)
-    grid_h = torch.linspace(-1, 1, H, device=device)
-    grid_d = torch.linspace(-1, 1, D, device=device)
+    X, Y, Z = shape
+    grid_x = torch.linspace(-1, 1, X, device=device)
+    grid_y = torch.linspace(-1, 1, Y, device=device)
+    grid_z = torch.linspace(-1, 1, Z, device=device)
 
-    # meshgrid with indexing="ij" creates coordinate tensors of shape (W, H, D)
-    mesh_w, mesh_h, mesh_d = torch.meshgrid(grid_w, grid_h, grid_d, indexing="ij")
+    # meshgrid with indexing="ij" creates coordinate tensors of shape (X, Y, Z)
+    mesh_x, mesh_y, mesh_z = torch.meshgrid(grid_x, grid_y, grid_z, indexing="ij")
 
-    # Stack into (1, W, H, D, 3) with grid_sample ordering [x, y, z] -> [width, height, depth]
-    grid = torch.stack([mesh_w, mesh_h, mesh_d], dim=-1).unsqueeze(0)
+    # Stack into (1, X, Y, Z, 3) with grid_sample ordering
+    grid = torch.stack([mesh_x, mesh_y, mesh_z], dim=-1).unsqueeze(0)
     return grid
 
 
@@ -49,15 +49,15 @@ def warp_field_with_dvf(
     voxel_spacing: tuple[float, float, float],
 ) -> torch.Tensor:
     """
-    Warp a 3D field `(C, W, H, D)` using a pullback DVF `(3, W, H, D)` in millimeters.
+    Warp a 3D field `(C, X, Y, Z)` using a pullback DVF `(3, X, Y, Z)` in millimeters.
 
     Parameters
     ----------
     field : torch.Tensor
-        Input field of shape `(C, W, H, D)` to be sampled.
+        Input field of shape `(C, X, Y, Z)` to be sampled.
 
     dvf : torch.Tensor
-        Displacement vector field of shape `(3, W, H, D)` in physical units (mm),
+        Displacement vector field of shape `(3, X, Y, Z)` in physical units (mm),
         mapping target grid coordinates to source `field` coordinates.
 
     voxel_spacing : tuple[float, float, float]
@@ -66,26 +66,25 @@ def warp_field_with_dvf(
     Returns
     -------
     torch.Tensor
-        Warped field of shape `(C, W, H, D)`.
+        Warped field of shape `(C, X, Y, Z)`.
 
     """
     device = field.device
-    _, W, H, D = field.shape
+    _, X, Y, Z = field.shape
 
     # Normalize inter-patient displacement vectors to grid coordinate space [-1, 1]
     # Spacing conversion: voxel_disp = mm_disp / spacing
-    disp_x = (dvf[0] / voxel_spacing[0]) * (2.0 / (W - 1))
-    disp_y = (dvf[1] / voxel_spacing[1]) * (2.0 / (H - 1))
-    disp_z = (dvf[2] / voxel_spacing[2]) * (2.0 / (D - 1))
+    disp_x = (dvf[0] / voxel_spacing[0]) * (2.0 / (X - 1))
+    disp_y = (dvf[1] / voxel_spacing[1]) * (2.0 / (Y - 1))
+    disp_z = (dvf[2] / voxel_spacing[2]) * (2.0 / (Z - 1))
 
     # Construct sampling coordinates: Identity_Grid + Normalized_Displacement
     norm_disp = torch.stack([disp_x, disp_y, disp_z], dim=-1).unsqueeze(0)
-    identity_grid = _create_normalized_grid((W, H, D), device=device)
+    identity_grid = _create_normalized_grid((X, Y, Z), device=device)
     sampling_grid = identity_grid + norm_disp
 
-    # PyTorch grid_sample expects input layout (N, C, Depth, Height, Width) where grid
-    # coords [x, y, z] map x -> Width (dim 4), y -> Height (dim 3), z -> Depth (dim 2).
-    # Permute (1, C, W, H, D) -> (1, C, D, H, W) to align spatial axes with grid conventions.
+    # PyTorch grid_sample expects input layout (N, C, Z, Y, X) where grid.
+    # Permute (1, C, X, Y, Z) -> (1, C, Z, Y, X) to align spatial axes with grid conventions.
     field_5d = field.unsqueeze(0).permute(0, 1, 4, 3, 2)
 
     dvf_atlas = F.grid_sample(
@@ -109,7 +108,7 @@ def invert_dvf(
     Parameters
     ----------
     dvf : torch.Tensor
-        Forward DVF of shape `(3, W, H, D)` in millimeters.
+        Forward DVF of shape `(3, X, Y, Z)` in millimeters.
 
     spacing : tuple[float, float, float]
         Physical voxel spacing in millimeters as `(spacing_x, spacing_y, spacing_z)`.
@@ -117,7 +116,7 @@ def invert_dvf(
     Returns
     -------
     torch.Tensor
-        Inverted DVF of shape `(3, W, H, D)` in millimeters on `dvf.device`.
+        Inverted DVF of shape `(3, X, Y, Z)` in millimeters on `dvf.device`.
 
     """
     dvf_np = dvf.detach().cpu().numpy().astype(np.float64).transpose(3, 2, 1, 0)
@@ -153,10 +152,10 @@ def compute_bspline_dvf(
     Parameters
     ----------
     fixed_tensor : torch.Tensor
-        Target reference 3D volume tensor of shape `(W, H, D)`.
+        Target reference 3D volume tensor of shape `(X, Y, Z)`.
 
     moving_tensor : torch.Tensor
-        Source 3D volume tensor of shape `(W, H, D)` to be deformed onto fixed domain.
+        Source 3D volume tensor of shape `(X, Y, Z)` to be deformed onto fixed domain.
 
     spacing : tuple[float, float, float]
         Physical voxel spacing in millimeters as `(spacing_x, spacing_y, spacing_z)`.
@@ -167,7 +166,7 @@ def compute_bspline_dvf(
     Returns
     -------
     torch.Tensor
-        3D Deformation Vector Field tensor of shape `(3, W, H, D)` in physical units (millimeters),
+        3D Deformation Vector Field tensor of shape `(3, X, Y, Z)` in physical units (millimeters),
         permuted to match PyTorch channel-first memory conventions.
 
     Raises
@@ -186,7 +185,7 @@ def compute_bspline_dvf(
             f"Fixed tensor shape {tuple(fixed_tensor.shape)} does not match moving tensor {tuple(moving_tensor.shape)}"
         )
 
-    # Convert PyTorch (W, H, D) -> NumPy (D, H, W) for SimpleITK image construction
+    # Convert PyTorch (X, Y, Z) -> NumPy (Z, Y, X) for SimpleITK image construction
     fixed_np = fixed_tensor.detach().cpu().numpy().astype(np.float32).transpose(2, 1, 0)
     moving_np = moving_tensor.detach().cpu().numpy().astype(np.float32).transpose(2, 1, 0)
 
@@ -206,7 +205,7 @@ def compute_bspline_dvf(
     registration.SetMetricAsMeanSquares()  # type: ignore[no-untyped-call]
     registration.SetInterpolator(sitk.sitkLinear)  # type: ignore[no-untyped-call]
 
-    # Evaluate metric on only 10% of voxels selected randomly
+    # Evaluate metric on only a subset of voxels selected randomly
     registration.SetMetricSamplingStrategy(registration.REGULAR)  # type: ignore[no-untyped-call]
     registration.SetMetricSamplingPercentage(0.05)  # type: ignore[no-untyped-call]
 
@@ -233,7 +232,7 @@ def compute_bspline_dvf(
         outputDirection=fixed_img.GetDirection(),  # type: ignore[no-untyped-call]
     )
 
-    # Reorder dimensions from (D, H, W, 3) back to PyTorch layout (3, W, H, D)
+    # Reorder dimensions from (Z, Y, X, 3) back to PyTorch layout (3, X, Y, Z)
     dvf_array = sitk.GetArrayFromImage(displacement_field_img).astype(np.float32)
     dvf_tensor = torch.from_numpy(dvf_array).permute(3, 2, 1, 0).contiguous()
 

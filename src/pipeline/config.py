@@ -24,8 +24,8 @@ class TestingConfig:
     Store configuration for the CT image-to-image testing pipeline.
 
     This configuration is intended for testing and inference only and supports
-    both MAISI flow-based image generation (`"image_flow"`) and
-    Atlas-space PCA DVF-based generation (`"pca"`).
+    both MAISI flow-based image generation ("image_flow") and
+    Atlas-space PCA DVF-based generation ("pca").
 
     Assumptions
     -----------
@@ -59,9 +59,9 @@ class TestingConfig:
         Root directory for all pipeline outputs.
 
     evaluation_split : Literal["test", "val"]
-        Dataset split evaluated by the pipeline. When set to `"val"`,
+        Dataset split evaluated by the pipeline. When set to "val",
         default split-specific output directories are redirected from
-        `test` to `val`.
+        "test" to "val".
 
     validation_fold : int
         Validation fold index used when selecting validation patients from
@@ -620,10 +620,10 @@ class TestingConfig:
         """
         Check existing inputs for a standalone stage before clearing outputs.
 
-        Preparation and `all` produce their intermediate inputs during the
-        run. For `generate`, MAISI/diffusion checks `latent_ct_dir` while
+        "prepare" and "all" produce their intermediate inputs during the
+        run. For "generate", MAISI/diffusion checks `latent_ct_dir` while
         PCA checks `atlas_dvf_dir` and prepared planning CTs in
-        `processed_ct_dir`. Evaluation permits an empty reference CT directory
+        `processed_ct_dir`. "evaluate" permits an empty reference CT directory
         only when dose generation is disabled. Every standalone stage requesting
         dose generation requires prepared CTs. Scenario-specific requirements are
         checked by the planning input collector.
@@ -750,7 +750,7 @@ class TestingConfig:
 
         if len(self.target_image_size) != 3:
             raise ValueError(
-                f"`target_image_size` must contain exactly 3 values (H, W, D). Got {self.target_image_size}"
+                f"`target_image_size` must contain exactly 3 values (X, Y, Z). Got {self.target_image_size}"
             )
 
         if any(size <= 0 for size in self.target_image_size):

@@ -85,7 +85,7 @@ class TrainingConfig:
         Scaling factor applied to the condition to target image to make their distribution have unit variance.
 
     spacing : tuple[float, float, float]
-        Target voxel resolution spacing layout sequence (H, W, D) configured during preprocessing.
+        Target voxel resolution spacing layout sequence (X, Y, Z) configured during preprocessing.
 
     chunk_size_encoder : int
         Sliding-window sub-region context size utilized across spatial axes during VAE downsampling.
@@ -103,7 +103,7 @@ class TrainingConfig:
         Spatial downsampling ratio factor generated under the configured autoencoder model.
 
     image_size : tuple[int, int, int]
-        Target matrix layout boundary size (H, W, D) processed under volume normalization pipelines.
+        Target matrix layout boundary size (X, Y, Z) processed under volume normalization pipelines.
 
     adv_weight : float
         Loss scale assigned to adversarial loss for VAE training.

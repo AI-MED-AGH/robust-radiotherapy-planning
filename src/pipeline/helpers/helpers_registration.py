@@ -470,16 +470,16 @@ def _tensor_to_sitk_image(tensor: torch.Tensor, config: TestingConfig, pixel_id:
     """
     Convert a pipeline tensor to a SimpleITK image.
 
-    Pipeline tensors use shape `[H, W, D]`. Transposing with `(2, 1, 0)`
-    produces an array ordered as `[D, W, H]`. SimpleITK interprets array
-    axes as z/y/x, so image x/y/z correspond to tensor H/W/D. Spacing is
+    Pipeline tensors use shape (X, Y, Z). Transposing with (2, 1, 0)
+    produces an array ordered as (Z, Y, X). SimpleITK interprets array
+    axes as z/y/x, so an x/y/z image is the result. Spacing is
     assigned unchanged and must describe voxel spacing along those axes.
     Assigning spacing does not resample voxel data.
 
     Parameters
     ----------
     tensor : torch.Tensor
-        Pipeline image or mask tensor with shape `[H, W, D]`.
+        Pipeline image or mask tensor with shape (X, Y, Z).
 
     config : TestingConfig
         Pipeline configuration containing voxel spacing.
@@ -505,7 +505,7 @@ def _tensor_to_sitk_image(tensor: torch.Tensor, config: TestingConfig, pixel_id:
 
 def _sitk_image_to_tensor(image: sitk.Image) -> torch.Tensor:
     """
-    Convert a SimpleITK image to a pipeline tensor with shape `[H, W, D]`.
+    Convert a SimpleITK image to a pipeline tensor with shape (X, Y, Z).
 
     SimpleITK array extraction returns axes in z/y/x order. Transposing with
     `(2, 1, 0)` produces x/y/z order, reversing the axis conversion in
@@ -519,7 +519,7 @@ def _sitk_image_to_tensor(image: sitk.Image) -> torch.Tensor:
     Returns
     -------
     tensor : torch.Tensor
-        Tensor with axes in image x/y/z order, or shape `[H, W, D]` for an
+        Tensor with axes in image x/y/z order, or shape (X, Y, Z) for an
         image created by `_tensor_to_sitk_image`.
 
     """

@@ -129,7 +129,7 @@ def ssim_3d(pred: torch.Tensor | np.ndarray, ref: torch.Tensor | np.ndarray, dat
     if window_size < 3:
         raise ValueError(f"SSIM window is invalid for image shape {tuple(pred_t.shape)}")
 
-    # MONAI expects [batch, channel, H, W, D]. The metric returns a tensor, so
+    # MONAI expects (B, C, X, Y, Z). The metric returns a tensor, so
     # reduce explicitly to a Python float for CSV-friendly output
     metric = SSIMMetric(
         spatial_dims=3,
@@ -253,7 +253,7 @@ def sobel_edge_map_3d(arr: torch.Tensor | np.ndarray) -> torch.Tensor:
         raise ValueError("`arr` cannot be empty")
 
     if arr_t.ndim != 3:
-        raise ValueError(f"`arr` must be a 3D tensor with shape [H, W, Z]. Got shape {tuple(arr_t.shape)}")
+        raise ValueError(f"`arr` must be a 3D tensor with shape (X, Y, Z). Got shape {tuple(arr_t.shape)}")
 
     if not torch.isfinite(arr_t).all():
         raise ValueError("`arr` contains NaN or infinite values")

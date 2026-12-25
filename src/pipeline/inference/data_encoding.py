@@ -287,7 +287,7 @@ def load_atlas_ct(pca_model_dir: Path) -> torch.Tensor:
     Returns
     -------
     torch.Tensor
-        3D Atlas CT tensor of shape `(W, H, D)` on CPU.
+        3D Atlas CT tensor of shape (X, Y, Z) on CPU.
 
     Raises
     ------
@@ -319,7 +319,7 @@ def encode_atlas_dvf(config: TestingConfig) -> None:
     - fits a B-spline DVF mapping planning CT space to Atlas CT space
       (fixed=planning CT, moving=atlas CT) so sampled Atlas DVFs can be
       warped back into patient planning space via `grid_sample`
-    - saves DVF tensors of shape `(3, W, H, D)` to `config.atlas_dvf_dir`
+    - saves DVF tensors of shape (3, X, Y, Z) to `config.atlas_dvf_dir`
 
     Parameters
     ----------
