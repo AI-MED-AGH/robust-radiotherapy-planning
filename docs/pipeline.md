@@ -134,13 +134,7 @@ uv run python -m src.pipeline.cli dose-generate
 uv run python -m src.pipeline.cli dose-evaluate
 ```
 
-Keep `--robust-dose-dir` consistent between the commands if you override it. Evaluating saved doses requires no OpenTPS settings or machine inputs. To run the complete pipeline with five generated variants per patient, use:
-
-```sh
-uv run python -m src.pipeline.cli all --cts-per-patient 5
-```
-
-This uses the default checkpoints and OpenTPS configuration; override them with `--vae-weight-path`, `--rflow-weight-path`, or `--opentps-config` as needed.
+Keep `--robust-dose-dir` consistent between the commands if you override it. Evaluating saved doses requires no OpenTPS settings or machine inputs.
 
 #### Optimization scenario sets
 
