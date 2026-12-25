@@ -121,7 +121,7 @@ Raw CT NIfTIs supply patient geometry and HU data. The generator overlays each s
 
 #### Planning settings and execution
 
-Sync the project's Python 3.12 environment with `uv sync` before running the workflow. CTs and structure maps must share a patient coordinate frame.
+CTs and structure maps must share a patient coordinate frame.
 
 Use [configs/opentps.json](../configs/opentps.json) as the shared setup for comparing generation models. Keep the prescription, beam angles, target and OAR definitions, optimization settings, and scenario sets fixed across comparisons. This setup is intended for dose-based evaluation of generated CTs rather than patient-specific treatment planning.
 
