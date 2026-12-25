@@ -253,9 +253,6 @@ class TestingConfig:
     metrics_dir : Path
         Directory containing evaluation metrics.
 
-    logs_dir : Path
-        Directory containing pipeline logs.
-
     vae_weight_path : Path
         Path to the MAISI VAE checkpoint.
 
@@ -308,7 +305,6 @@ class TestingConfig:
     robust_dose_dir: Path = field(init=False)
     warped_structure_cache_dir: Path = field(init=False)
     metrics_dir: Path = field(init=False)
-    logs_dir: Path = field(init=False)
 
     # Model selection & weights
     model_type: ModelType = "image_flow"
@@ -427,8 +423,7 @@ class TestingConfig:
         checkpoint and PCA model paths from `weights_dir`; and output paths
         from `output_root`. Processed CT, latent, atlas DVF, generated CT,
         predicted dose, robust dose, warped structure cache, and metrics
-        directories also include `evaluation_split`. The logs directory is
-        shared across splits.
+        directories also include `evaluation_split`.
 
         Parameters
         ----------
@@ -438,7 +433,7 @@ class TestingConfig:
             `data_dict_path`, `processed_ct_dir`, `latent_ct_dir`,
             `atlas_dvf_dir`, `generated_ct_dir`, `predicted_dose_dir`,
             `robust_dose_dir`, `warped_structure_cache_dir`, `metrics_dir`,
-            `logs_dir`, `vae_weight_path`, `rflow_weight_path`,
+            `vae_weight_path`, `rflow_weight_path`,
             `pca_model_dir`, and `opentps_config_path`.
             Values are assigned exactly as supplied, without adding a root
             or evaluation split. None or an empty mapping uses all defaults.
@@ -464,7 +459,6 @@ class TestingConfig:
             "structures_root": self.data_root / "STRUCTURES",
             "dose_root": self.data_root / "DOSES",
             "data_dict_path": self.data_root / "data_dict.json",
-            "logs_dir": self.output_root / "logs",
             "vae_weight_path": self.weights_dir / "autoencoder.pt",
             "rflow_weight_path": self.weights_dir / "diff_unet.pt",
             "pca_model_dir": self.weights_dir / "pca",
@@ -499,8 +493,8 @@ class TestingConfig:
 
         Creates `output_root`, `processed_ct_dir`, `latent_ct_dir`,
         `atlas_dvf_dir`, `generated_ct_dir`, `predicted_dose_dir`,
-        `robust_dose_dir`, `warped_structure_cache_dir`, `metrics_dir`,
-        and `logs_dir`. Uses the resolved instance paths, including explicit
+        `robust_dose_dir`, `warped_structure_cache_dir`, and `metrics_dir`.
+        Uses the resolved instance paths, including explicit
         path overrides.
 
         Raises
@@ -527,7 +521,6 @@ class TestingConfig:
         self.robust_dose_dir.mkdir(parents=True, exist_ok=True)
         self.warped_structure_cache_dir.mkdir(parents=True, exist_ok=True)
         self.metrics_dir.mkdir(parents=True, exist_ok=True)
-        self.logs_dir.mkdir(parents=True, exist_ok=True)
 
     def _validate_paths(self) -> None:
         """
