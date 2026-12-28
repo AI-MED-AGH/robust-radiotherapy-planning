@@ -210,6 +210,8 @@ def cache_patient_cts(
     paths: list[Path],
     config: TestingConfig,
     device: torch.device,
+    *,
+    normalized: bool,
 ) -> dict[Path, torch.Tensor]:
     """
     Load all CT tensors for one patient into device memory.
@@ -225,13 +227,16 @@ def cache_patient_cts(
     device : torch.device
         Device used for metric calculation and cache storage.
 
+    normalized : bool
+        Whether the input CT values are normalized to [0, 1] instead of HU.
+
     Returns
     -------
     dict[Path, torch.Tensor]
         Mapping from each input path to its loaded HU tensor on `device`.
 
     """
-    return {path: load_hu_tensor(path, config=config, device=device) for path in paths}
+    return {path: load_hu_tensor(path, config=config, device=device, normalized=normalized) for path in paths}
 
 
 def evenly_spaced_slices_for_lpips(

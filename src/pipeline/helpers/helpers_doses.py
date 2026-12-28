@@ -817,7 +817,7 @@ def warp_planning_masks_for_predicted_dose(
     cpu_device = torch.device("cpu")
     planning_ct = planning_ct_cache.get(patient_id)
     if planning_ct is None:
-        planning_ct = load_hu_tensor(planning_ct_path, config=config, device=cpu_device)
+        planning_ct = load_hu_tensor(planning_ct_path, config=config, device=cpu_device, normalized=True)
         planning_ct_cache[patient_id] = planning_ct
 
     planning_label_map = planning_label_map_cache.get(patient_id)

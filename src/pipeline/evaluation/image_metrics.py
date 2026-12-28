@@ -481,15 +481,15 @@ def calculate_similarity_metrics(
             warnings.append(f"Skipping {patient_id}: no non-planning original/reference CT found")
             continue
 
-        patient_paths = [*gen_paths, *ref_paths]
         # Image metrics reuse each generated/reference CT multiple times for a
         # patient, so caching the patient tensors avoids repeated disk loads
-        patient_tensors = cache_patient_cts(patient_paths, config=config, device=device)
+        generated_cts = cache_patient_cts(gen_paths, config=config, device=device, normalized=False)
+        reference_cts = cache_patient_cts(ref_paths, config=config, device=device, normalized=True)
 
         for gen_path in gen_paths:
-            gen_arr = patient_tensors[gen_path]
+            gen_arr = generated_cts[gen_path]
             for ref_path in ref_paths:
-                ref_arr = patient_tensors[ref_path]
+                ref_arr = reference_cts[ref_path]
 
                 if gen_arr.shape != ref_arr.shape:
                     warnings.append(
@@ -602,7 +602,7 @@ def calculate_pairwise_variety_metrics(
 
         # Pairwise metrics compare every generated CT pair for a patient, so
         # each tensor is loaded once and reused across all combinations
-        patient_tensors = cache_patient_cts(paths, config=config, device=device)
+        patient_tensors = cache_patient_cts(paths, config=config, device=device, normalized=False)
 
         for path_a, path_b in itertools.combinations(paths, 2):
             arr_a = patient_tensors[path_a]
