@@ -6,4 +6,5 @@
 | **[contribution.md](contribution.md)** | Contribution rules |
 | **[data.md](data.md)** | Data structure and processing |
 | **[training.md](training.md)** | Training scripts |
+| **[notebooks.md](notebooks.md)** | Notebook purposes, inputs, outputs, and usage notes |
 | **[pipeline.md](pipeline.md)** | CT preparation, encoding, generation, evaluation, OpenTPS dose workflow, and CLI usage |
