@@ -541,7 +541,7 @@ def generate_robust_doses(config: TestingConfig) -> Path:
                 raise ValueError(f"Required optimization structure {label} is empty for {patient.patient_id}")
 
         grid = pipeline_grid(planning, config.target_image_size)
-        tensor = load_hu_tensor(patient.planning_tensor, config, torch.device("cpu"))
+        tensor = load_hu_tensor(patient.planning_tensor, config, torch.device("cpu"), normalized=True)
         if tuple(tensor.shape) != grid.shape:
             raise ValueError(f"Prepared planning CT shape differs from configured target size for {patient.patient_id}")
 

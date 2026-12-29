@@ -330,6 +330,8 @@ def _to_tensor_hu(
     data_min: float,
     data_max: float,
     device: torch.device | str,
+    *,
+    normalized: bool,
 ) -> torch.Tensor:
     """
     Convert a CT tensor to rounded HU values on a target device.
@@ -351,6 +353,9 @@ def _to_tensor_hu(
 
     device : torch.device | str
         Device where the returned tensor should live.
+
+    normalized : bool
+        Whether the input CT values are normalized to [0, 1] instead of HU.
 
     Returns
     -------
@@ -375,7 +380,7 @@ def _to_tensor_hu(
     if data_min >= data_max:
         raise ValueError(f"`data_min` must be smaller than `data_max`. Got data_min={data_min}, data_max={data_max}")
 
-    if tensor.min() < 0.0 or tensor.max() > 1.0:
+    if not normalized:
         return tensor.round()
 
     return ((data_max - data_min) * tensor + data_min).round()
@@ -385,6 +390,8 @@ def load_hu_tensor(
     path: Path,
     config: TestingConfig,
     device: torch.device,
+    *,
+    normalized: bool,
 ) -> torch.Tensor:
     """
     Load one CT tensor file and convert it to HU values on a target device.
@@ -400,6 +407,9 @@ def load_hu_tensor(
     device : torch.device
         Device where the returned tensor should be cached.
 
+    normalized : bool
+        Whether the input CT values are normalized to [0, 1] instead of HU.
+
     Returns
     -------
     torch.Tensor
@@ -411,6 +421,7 @@ def load_hu_tensor(
         data_min=config.data_min,
         data_max=config.data_max,
         device=device,
+        normalized=normalized,
     )
 
 

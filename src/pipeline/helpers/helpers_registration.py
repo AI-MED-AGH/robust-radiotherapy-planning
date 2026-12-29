@@ -251,7 +251,7 @@ class PatientContextManager:
             planning_structure_path = spec["planning_structure_path"]
             ref_paths = spec["ref_paths"]
 
-            planning_ct = load_hu_tensor(planning_ct_path, config=self.config, device=self.cpu_device)
+            planning_ct = load_hu_tensor(planning_ct_path, config=self.config, device=self.cpu_device, normalized=True)
             planning_label_map = load_structure_label_map(planning_structure_path, self.structure_transform)
             planning_masks = {
                 label: label_to_binary_mask(planning_label_map, label) for label in self.config.structure_labels
@@ -822,7 +822,7 @@ def calculate_structure_registration_result(
 
     """
     cpu_device = torch.device("cpu")
-    gen_ct = load_hu_tensor(gen_path, config=config, device=cpu_device)
+    gen_ct = load_hu_tensor(gen_path, config=config, device=cpu_device, normalized=False)
 
     if gen_ct.shape != planning_ct.shape:
         warning = (
